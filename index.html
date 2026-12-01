@@ -4,15 +4,30 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Technical Assistance Ticketing Submission (TATS)</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Poppins', 'sans-serif'],
+            mono: ['Space Mono', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <style>
-    body {
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    *, *::before, *::after {
+      font-family: 'Poppins', -apple-system, BlinkMacSystemFont, sans-serif !important;
+    }
+    .font-mono, .font-mono *, code, pre {
+      font-family: 'Space Mono', ui-monospace, SFMono-Regular, Menlo, monospace !important;
     }
     @keyframes fadeSlideUp {
       from { opacity: 0; transform: translateY(10px); }
@@ -23,16 +38,16 @@
     }
   </style>
 </head>
-<body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col antialiased selection:bg-teal-100 selection:text-teal-900">
+<body class="bg-stone-100 text-stone-800 min-h-screen flex flex-col antialiased selection:bg-emerald-100 selection:text-emerald-950">
 
   <!-- Top Navigation Header -->
-  <header class="bg-slate-900 text-white shadow-md sticky top-0 z-30 border-b border-slate-800">
+  <header class="bg-emerald-950 text-white shadow-md sticky top-0 z-30 border-b border-emerald-900">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5">
       <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
         <!-- Brand & Title -->
         <div class="flex items-center justify-between gap-3">
           <div class="flex items-center gap-3">
-            <div class="w-10 h-10 rounded-xl bg-teal-600 flex items-center justify-center shadow-inner shrink-0">
+            <div class="w-10 h-10 rounded-xl bg-emerald-600 flex items-center justify-center shadow-inner shrink-0">
               <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
               </svg>
@@ -41,7 +56,7 @@
               <h1 class="text-base sm:text-lg font-bold tracking-tight leading-tight">
                 Technical Assistance Ticketing Submission (TATS)
               </h1>
-              <p id="header-role-subtitle" class="text-xs text-slate-400">
+              <p id="header-role-subtitle" class="text-xs text-emerald-300/80">
                 Client Support, Video Conference &amp; Starlink Portal
               </p>
             </div>
@@ -53,7 +68,26 @@
               id="mobile-admin-btn"
               type="button"
               onclick="handleMobileRoleClick()"
-              class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-slate-800 hover:bg-slate-700 text-teal-400 border border-slate-700 transition-colors"
+              class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-emerald-900 hover:bg-emerald-800 text-amber-300 border border-emerald-800 transition-colors"
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+              </svg>
+              <span id="mobile-admin-btn-label">Admin</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Navigation & Role Switcher -->
+        <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+
+          <!-- CLIENT NAVIGATION TABS (Default Visible) -->
+          <nav id="client-nav" class="flex bg-emerald-900/90 p-1 rounded-xl border border-emerald-800/80 overflow-x-auto" aria-label="Client Tabs">
+            <button
+              id="tab-btn-client-submit"
+              type="button"
+              onclick="switchTab('submit')"
+              class="flex items-center justify-center gap-2 px-3 py-2 text-xs sm:text-sm font-semibold rounded-lg transition-all bg-emerald-600 text-white shadow-sm whitespace-nowrap"
             >
               <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
@@ -115,12 +149,12 @@
           </nav>
 
           <!-- ADMIN NAVIGATION TABS (Hidden in Client View) -->
-          <nav id="admin-nav" class="hidden flex bg-slate-800/90 p-1 rounded-xl border border-slate-700/80 overflow-x-auto" aria-label="Admin Tabs">
+          <nav id="admin-nav" class="hidden flex bg-emerald-900/90 p-1 rounded-xl border border-emerald-800/80 overflow-x-auto" aria-label="Admin Tabs">
             <button
               id="tab-btn-dashboard"
               type="button"
               onclick="switchTab('dashboard')"
-              class="flex items-center justify-center gap-2 px-3 py-2 text-xs sm:text-sm font-semibold rounded-lg transition-all bg-teal-600 text-white shadow-sm whitespace-nowrap"
+              class="flex items-center justify-center gap-2 px-3 py-2 text-xs sm:text-sm font-semibold rounded-lg transition-all bg-emerald-600 text-white shadow-sm whitespace-nowrap"
             >
               <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
@@ -179,7 +213,7 @@
             <button
               type="button"
               onclick="openAdminLoginModal()"
-              class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-xl bg-slate-800 hover:bg-slate-700 text-teal-400 border border-slate-700 transition-colors"
+              class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-xl bg-emerald-900 hover:bg-emerald-800 text-amber-300 border border-emerald-800 transition-colors"
             >
               <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
@@ -217,26 +251,26 @@
     <!-- VIEW 00: DATA PRIVACY ACT OF 2012 GATE (SHOWN FIRST BEFORE REQUESTS)  -->
     <!-- ===================================================================== -->
     <section id="view-privacy-gate" class="max-w-3xl mx-auto space-y-6 animate-fade-up">
-      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
-        <div class="h-2.5 bg-gradient-to-r from-indigo-600 via-teal-600 to-slate-800"></div>
+      <div class="bg-white rounded-2xl shadow-sm border border-stone-200 overflow-hidden">
+        <div class="h-2.5 bg-gradient-to-r from-emerald-700 via-emerald-500 to-amber-500"></div>
         <div class="p-6 sm:p-8">
           <div class="flex items-center gap-3 mb-4">
-            <div class="w-11 h-11 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
+            <div class="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0">
               <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
               </svg>
             </div>
             <div>
-              <span class="inline-flex items-center text-[11px] font-bold uppercase tracking-wider text-indigo-700 bg-indigo-50 border border-indigo-200 px-2.5 py-0.5 rounded-full">
+              <span class="inline-flex items-center text-[11px] font-bold uppercase tracking-wider text-emerald-800 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full">
                 Required Before Proceeding
               </span>
-              <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mt-1">
+              <h2 class="text-xl sm:text-2xl font-bold text-stone-900 mt-1">
                 Data Privacy Act of 2012 Notice &amp; Consent
               </h2>
             </div>
           </div>
 
-          <div class="bg-slate-50 border-l-4 border-indigo-600 rounded-r-xl p-5 text-sm text-slate-700 leading-relaxed space-y-3">
+          <div class="bg-stone-50 border-l-4 border-emerald-600 rounded-r-xl p-5 text-sm text-stone-700 leading-relaxed space-y-3">
             <p>
               Pursuant to the requirements of the <strong>Data Privacy Act of 2012 (Republic Act No. 10173)</strong>, we would like to secure your consent on the collection, processing, storage, and usage of the personal information obtained from this portal (including Technical Assistance Ticketing Submission, Video Conference Requests, and Starlink Equipment Borrowing).
             </p>
@@ -265,13 +299,13 @@
             </p>
 
             <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pt-2">
-              <p class="text-xs text-slate-500">
+              <p class="text-xs text-stone-500">
                 Applies to TATS Tickets, Video Conference &amp; Starlink Borrower forms.
               </p>
               <button
                 type="button"
                 onclick="acceptGlobalPrivacyAndProceed()"
-                class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3 text-sm font-semibold text-white bg-teal-600 hover:bg-teal-700 active:bg-teal-800 rounded-xl shadow-md hover:shadow-lg transition-all"
+                class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3 text-sm font-semibold text-white bg-emerald-700 hover:bg-emerald-800 active:bg-emerald-900 rounded-xl shadow-md hover:shadow-lg transition-all"
               >
                 <span>I Agree &amp; Proceed to Request</span>
                 <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -559,13 +593,13 @@
     <section id="view-submit" class="hidden max-w-3xl mx-auto space-y-6 animate-fade-up">
 
       <!-- Form Banner Card -->
-      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
-        <div class="h-2.5 bg-gradient-to-r from-teal-600 via-cyan-600 to-slate-800"></div>
+      <div class="bg-white rounded-2xl shadow-sm border border-stone-200 overflow-hidden">
+        <div class="h-2.5 bg-gradient-to-r from-emerald-700 via-emerald-500 to-amber-500"></div>
         <div class="p-6 sm:p-8">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <h2 class="text-2xl font-bold text-slate-900">Technical Assistance Ticketing Submission (TATS)</h2>
+            <h2 class="text-2xl font-bold text-stone-900">Technical Assistance Ticketing Submission (TATS)</h2>
             <div class="flex items-center gap-2">
-              <span class="font-mono text-xs font-semibold text-teal-800 bg-teal-50 border border-teal-200 px-2.5 py-1 rounded-lg">
+              <span class="text-xs font-medium text-emerald-800 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-lg">
                 Ticket ID assigned upon submission
               </span>
               <span class="text-xs font-medium text-rose-600 bg-rose-50 border border-rose-200 px-2.5 py-1 rounded-lg">
@@ -769,7 +803,7 @@
           </button>
           <button
             type="submit"
-            class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-3.5 text-sm font-semibold text-white bg-teal-600 hover:bg-teal-700 active:bg-teal-800 rounded-xl shadow-md hover:shadow-lg transition-all focus:outline-none focus:ring-2 focus:ring-teal-500 focus:ring-offset-2"
+            class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-3.5 text-sm font-semibold text-white bg-emerald-700 hover:bg-emerald-800 active:bg-emerald-900 rounded-xl shadow-md hover:shadow-lg transition-all focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:ring-offset-2"
           >
             <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
               <path stroke-linecap="round" stroke-linejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
@@ -784,9 +818,9 @@
     <!-- VIEW 2: VIDEO CONFERENCE REQUEST FORM (CLIENT & ADMIN)                -->
     <!-- ===================================================================== -->
     <section id="view-vc-request" class="hidden max-w-3xl mx-auto space-y-6 animate-fade-up">
-      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
-        <div class="h-2.5 bg-gradient-to-r from-blue-600 via-sky-500 to-slate-800"></div>
-        <div class="p-6 sm:p-8 border-b border-slate-100">
+      <div class="bg-white rounded-2xl shadow-sm border border-stone-200 overflow-hidden">
+        <div class="h-2.5 bg-gradient-to-r from-amber-600 via-amber-500 to-emerald-800"></div>
+        <div class="p-6 sm:p-8 border-b border-stone-100">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
             <h2 class="text-2xl font-bold text-slate-900">Video Conference Meeting Request Form</h2>
             <span class="text-xs font-medium text-rose-600 bg-rose-50 border border-rose-200 px-2.5 py-1 rounded-lg">
@@ -817,7 +851,7 @@
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label for="vcRequesterName" class="block text-sm font-semibold text-slate-900 mb-1.5">
-                Full Name (First Name, Middle Initial, Last Name) <span class="text-rose-600">*</span>
+                Requester Full Name <span class="text-rose-600">*</span>
               </label>
               <input
                 type="text"
@@ -830,7 +864,7 @@
             </div>
             <div>
               <label for="vcRequesterEmail" class="block text-sm font-semibold text-slate-900 mb-1.5">
-               Email <span class="text-rose-600">*</span>
+                Requester Email Address <span class="text-rose-600">*</span>
               </label>
               <input
                 type="email"
@@ -1035,7 +1069,7 @@
             </button>
             <button
               type="submit"
-              class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-3.5 text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-xl shadow-md transition-all"
+              class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-3.5 text-sm font-semibold text-white bg-amber-600 hover:bg-amber-700 rounded-xl shadow-md transition-all"
             >
               Submit Video Conference Request
             </button>
@@ -1048,13 +1082,13 @@
     <!-- VIEW 3: STARLINK BORROWER FORM (CLIENT & ADMIN)                       -->
     <!-- ===================================================================== -->
     <section id="view-starlink-request" class="hidden max-w-3xl mx-auto space-y-6 animate-fade-up">
-      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
-        <div class="h-2.5 bg-gradient-to-r from-indigo-600 via-violet-600 to-slate-800"></div>
+      <div class="bg-white rounded-2xl shadow-sm border border-stone-200 overflow-hidden">
+        <div class="h-2.5 bg-gradient-to-r from-emerald-800 via-teal-600 to-amber-500"></div>
         <div class="p-6 sm:p-8">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <h2 class="text-2xl font-bold text-slate-900">Starlink Portable Internet Borrower Form</h2>
             <div class="flex items-center gap-2">
-              <span class="text-xs font-medium text-rose-600 bg-rose-50 border border-rose-200 px-2.5 py-1 rounded-lg">
+              <span class="font-mono text-xs font-semibold text-indigo-800 bg-indigo-50 border border-indigo-200 px-2.5 py-1 rounded-lg">
                 Ref # assigned upon submission
               </span>
               <span class="text-xs font-medium text-rose-600 bg-rose-50 border border-rose-200 px-2.5 py-1 rounded-lg">
@@ -1339,7 +1373,7 @@
 
           <button
             type="submit"
-            class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-3.5 text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 rounded-xl shadow-md hover:shadow-lg transition-all focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
+            class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-3.5 text-sm font-semibold text-white bg-emerald-800 hover:bg-emerald-900 active:bg-emerald-950 rounded-xl shadow-md hover:shadow-lg transition-all focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:ring-offset-2"
           >
             <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
               <path stroke-linecap="round" stroke-linejoin="round" d="M8.111 16.404a5.5 5.5 0 017.778 0M12 20h.01m-7.08-7.071c3.904-3.905 10.236-3.905 14.141 0M1.394 9.393c5.857-5.857 15.355-5.857 21.213 0" />
@@ -1354,8 +1388,8 @@
     <!-- VIEW 1B: CLIENT SELF-SERVICE STATUS TRACKER                           -->
     <!-- ===================================================================== -->
     <section id="view-client-status" class="hidden max-w-3xl mx-auto space-y-6 animate-fade-up">
-      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
-        <div class="h-2 bg-gradient-to-r from-teal-600 to-cyan-600"></div>
+      <div class="bg-white rounded-2xl shadow-sm border border-stone-200 overflow-hidden">
+        <div class="h-2 bg-gradient-to-r from-emerald-700 to-amber-500"></div>
         <div class="p-6 sm:p-8">
           <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
             <div>
@@ -1397,7 +1431,7 @@
               </div>
               <button
                 type="submit"
-                class="inline-flex items-center justify-center gap-2 px-6 py-3 text-sm font-semibold text-white bg-teal-600 hover:bg-teal-700 rounded-xl shadow-sm transition-colors shrink-0"
+                class="inline-flex items-center justify-center gap-2 px-6 py-3 text-sm font-semibold text-white bg-emerald-700 hover:bg-emerald-800 rounded-xl shadow-sm transition-colors shrink-0"
               >
                 Check Status
               </button>
@@ -2072,8 +2106,8 @@
     }
 
     function updateNavHighlights(tabName) {
-      const activeClasses = 'flex items-center justify-center gap-2 px-3 py-2 text-xs sm:text-sm font-semibold rounded-lg transition-all bg-teal-600 text-white shadow-sm whitespace-nowrap';
-      const inactiveClasses = 'flex items-center justify-center gap-2 px-3 py-2 text-xs sm:text-sm font-semibold rounded-lg transition-all text-slate-300 hover:text-white whitespace-nowrap';
+      const activeClasses = 'flex items-center justify-center gap-2 px-3 py-2 text-xs sm:text-sm font-semibold rounded-lg transition-all bg-emerald-600 text-white shadow-sm whitespace-nowrap';
+      const inactiveClasses = 'flex items-center justify-center gap-2 px-3 py-2 text-xs sm:text-sm font-semibold rounded-lg transition-all text-emerald-200/80 hover:text-white whitespace-nowrap';
 
       const clientTabMap = {
         'submit': 'tab-btn-client-submit',
