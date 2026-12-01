@@ -813,6 +813,36 @@
             <span class="text-xs font-mono text-slate-400">Unique ID</span>
           </div>
 
+          <!-- Requester Full Name & Email -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="vcRequesterName" class="block text-sm font-semibold text-slate-900 mb-1.5">
+                Requester Full Name <span class="text-rose-600">*</span>
+              </label>
+              <input
+                type="text"
+                id="vcRequesterName"
+                required
+                placeholder="e.g., Juan A. Dela Cruz"
+                class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm text-slate-900 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+              />
+              <p id="err-vcRequesterName" class="hidden text-xs font-medium text-rose-600 mt-1.5">Requester full name is required.</p>
+            </div>
+            <div>
+              <label for="vcRequesterEmail" class="block text-sm font-semibold text-slate-900 mb-1.5">
+                Requester Email Address <span class="text-rose-600">*</span>
+              </label>
+              <input
+                type="email"
+                id="vcRequesterEmail"
+                required
+                placeholder="your.email@doh.gov.ph"
+                class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm text-slate-900 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+              />
+              <p id="err-vcRequesterEmail" class="hidden text-xs font-medium text-rose-600 mt-1.5">Valid requester email is required.</p>
+            </div>
+          </div>
+
           <!-- Title of Meeting -->
           <div>
             <label for="vcTitle" class="block text-sm font-semibold text-slate-900 mb-1.5">
@@ -1520,7 +1550,7 @@
               type="text"
               id="searchVcRequests"
               oninput="renderVcRequestsList()"
-              placeholder="Search Series #, meeting title, division, email..."
+              placeholder="Search Series #, requester name, email, meeting title, division..."
               class="rounded-xl border border-slate-300 px-3.5 py-2 text-xs text-slate-900 focus:border-blue-600 focus:outline-none"
             />
             <select
@@ -2813,7 +2843,7 @@
       vcUnlockingOption = 'Guests wait in the lobby until the host admits them';
       const wrapper = document.getElementById('vcRecordingEmailWrapper');
       if (wrapper) wrapper.classList.add('hidden');
-      ['err-vcTitle', 'err-vcDate', 'err-vcTime', 'err-vcLength', 'err-vcParticipants', 'err-vcHostCoHost', 'err-vcOfficeEmail', 'err-vcDivision'].forEach((id) => {
+      ['err-vcRequesterName', 'err-vcRequesterEmail', 'err-vcTitle', 'err-vcDate', 'err-vcTime', 'err-vcLength', 'err-vcParticipants', 'err-vcHostCoHost', 'err-vcOfficeEmail', 'err-vcDivision'].forEach((id) => {
         const el = document.getElementById(id);
         if (el) el.classList.add('hidden');
       });
@@ -2822,6 +2852,8 @@
     async function handleVcRequestSubmit(event) {
       event.preventDefault();
 
+      const requesterName = document.getElementById('vcRequesterName').value.trim();
+      const requesterEmail = document.getElementById('vcRequesterEmail').value.trim();
       const title = document.getElementById('vcTitle').value.trim();
       const dateOfMeeting = document.getElementById('vcDate').value;
       const timeOfMeeting = document.getElementById('vcTime').value;
@@ -2839,6 +2871,8 @@
         if (show) isValid = false;
       };
 
+      toggleFieldErr('err-vcRequesterName', !requesterName);
+      toggleFieldErr('err-vcRequesterEmail', !requesterEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(requesterEmail));
       toggleFieldErr('err-vcTitle', !title);
       toggleFieldErr('err-vcDate', !dateOfMeeting);
       toggleFieldErr('err-vcTime', !timeOfMeeting);
@@ -2879,6 +2913,8 @@
           id: vcId,
           seriesNumber: assignedSeries,
           submittedAt: new Date().toISOString(),
+          requesterName,
+          requesterEmail,
           title,
           dateOfMeeting,
           timeOfMeeting,
@@ -2913,6 +2949,7 @@
         document.getElementById('modalRefNumber').textContent = `${newVc.id} (Series #${assignedSeries})`;
         document.getElementById('modalSummaryDetails').innerHTML = `
           <p><span class="font-semibold text-slate-800">Generated Series Number:</span> <span class="font-mono font-bold text-blue-700">#${escapeHTML(assignedSeries)} (${escapeHTML(newVc.id)})</span></p>
+          <p><span class="font-semibold text-slate-800">Requested By:</span> ${escapeHTML(requesterName)} (${escapeHTML(requesterEmail)})</p>
           <p><span class="font-semibold text-slate-800">Meeting Title:</span> ${escapeHTML(title)}</p>
           <p><span class="font-semibold text-slate-800">Schedule:</span> ${escapeHTML(dateOfMeeting)} at ${escapeHTML(timeOfMeeting)} (${escapeHTML(lengthHours)} hr/s)</p>
           <p><span class="font-semibold text-slate-800">Division / Unit:</span> ${escapeHTML(divisionOffice)}</p>
@@ -3150,6 +3187,7 @@
       document.getElementById('vcApproveSubtitle').textContent = `Series #${vc.seriesNumber} (${vc.id})`;
       document.getElementById('vcApproveMeetingInfo').innerHTML = `
         <p><span class="font-semibold">Meeting:</span> ${escapeHTML(vc.title)}</p>
+        ${vc.requesterName ? `<p><span class="font-semibold">Requested By:</span> ${escapeHTML(vc.requesterName)} (${escapeHTML(vc.requesterEmail || 'N/A')})</p>` : ''}
         <p><span class="font-semibold">Schedule:</span> ${escapeHTML(formatDisplayDate(vc.dateOfMeeting))} at ${escapeHTML(formatDisplayTime(vc.timeOfMeeting))} (${escapeHTML(vc.lengthHours)} hr/s)</p>
         <p><span class="font-semibold">Division / Office:</span> ${escapeHTML(vc.divisionOffice)} (${escapeHTML(vc.officeEmail)})</p>
       `;
@@ -3305,8 +3343,9 @@
       const matchedVc = getVcRequests().filter((v) =>
         String(v.id).toLowerCase().includes(rawQuery) ||
         `series #${v.seriesNumber}`.includes(rawQuery) ||
-        String(v.seriesNumber) === rawQuery.replace(/\D/g, '') && rawQuery.replace(/\D/g, '').length > 0 ||
-        String(v.officeEmail).toLowerCase() === rawQuery
+        (String(v.seriesNumber) === rawQuery.replace(/\D/g, '') && rawQuery.replace(/\D/g, '').length > 0) ||
+        String(v.officeEmail).toLowerCase() === rawQuery ||
+        String(v.requesterEmail || '').toLowerCase() === rawQuery
       );
 
       const matchedSl = getStarlinkRequests().filter((s) =>
@@ -3361,6 +3400,7 @@
               </span>
             </div>
             <h3 class="text-base font-bold text-slate-900 mt-3">${escapeHTML(v.title)}</h3>
+            ${v.requesterName ? `<p class="text-xs text-slate-600 mt-0.5">Requested by: <span class="font-semibold text-slate-800">${escapeHTML(v.requesterName)}</span> (${escapeHTML(v.requesterEmail || 'N/A')})</p>` : ''}
             <p class="text-xs text-slate-500 mt-0.5">${escapeHTML(formatDisplayDate(v.dateOfMeeting))} at ${escapeHTML(formatDisplayTime(v.timeOfMeeting))} (${escapeHTML(v.lengthHours)} hr/s) &bull; ${escapeHTML(v.divisionOffice)}</p>
             <div class="mt-3 text-xs bg-slate-50 p-3.5 rounded-xl border border-slate-200/80">
               <div class="flex items-center justify-between gap-2 mb-1.5">
@@ -3572,26 +3612,28 @@
       const vcList = getVcRequests();
       const searchEl = document.getElementById('searchVcRequests');
       const statusEl = document.getElementById('filterVcStatus');
+
       const query = searchEl ? searchEl.value.trim().toLowerCase() : '';
       const statusFilter = statusEl ? statusEl.value : 'ALL';
 
-      const totalCount = vcList.length;
       const pendingCount = vcList.filter((v) => v.status === 'Pending').length;
       const scheduledCount = vcList.filter((v) => v.status !== 'Pending').length;
 
-      document.getElementById('vc-stat-total').textContent = String(totalCount);
+      document.getElementById('vc-stat-total').textContent = String(vcList.length);
       document.getElementById('vc-stat-pending').textContent = String(pendingCount);
       document.getElementById('vc-stat-scheduled').textContent = String(scheduledCount);
 
-      const filtered = vcList.filter((item) => {
-        const matchesStatus = statusFilter === 'ALL' || item.status === statusFilter;
+      const filtered = vcList.filter((v) => {
+        const matchesStatus = statusFilter === 'ALL' || v.status === statusFilter;
         const haystack = [
-          item.id,
-          `Series #${item.seriesNumber}`,
-          item.title,
-          item.divisionOffice,
-          item.officeEmail,
-          item.hostAndCoHost
+          v.id,
+          `series #${v.seriesNumber}`,
+          v.requesterName,
+          v.requesterEmail,
+          v.title,
+          v.divisionOffice,
+          v.hostAndCoHost,
+          v.officeEmail
         ].join(' ').toLowerCase();
         return matchesStatus && (!query || haystack.includes(query));
       });
@@ -3600,88 +3642,97 @@
         container.innerHTML = `
           <div class="bg-slate-50 rounded-2xl border border-slate-200 p-10 text-center">
             <p class="text-sm font-bold text-slate-800">No Video Conference Requests Found</p>
-            <p class="text-xs text-slate-500 mt-1">Adjust your search filters or submit a new Video Conference meeting request.</p>
+            <p class="text-xs text-slate-500 mt-1">Adjust your search filter or click "Sync Google Sheets".</p>
           </div>
         `;
         return;
       }
 
-      container.innerHTML = filtered.map((item) => {
-        const isPending = item.status === 'Pending';
-        const isApproved = item.status === 'Scheduled / Approved';
-        const hasDetails = item.webexLink &&
-          item.webexLink !== 'Awaiting Admin Webex Link' &&
-          item.webexLink !== 'Awaiting Admin Meeting Details';
-        const statusBadge = isPending
-          ? 'bg-amber-100 text-amber-800 border-amber-200'
-          : (isApproved ? 'bg-blue-100 text-blue-800 border-blue-200' : 'bg-emerald-100 text-emerald-800 border-emerald-200');
-
+      container.innerHTML = filtered.map((v) => {
+        const isPending = v.status === 'Pending';
+        const hasDetails = v.webexLink &&
+          v.webexLink !== 'Awaiting Admin Webex Link' &&
+          v.webexLink !== 'Awaiting Admin Meeting Details';
         return `
-          <div class="bg-white rounded-2xl shadow-xs border ${isPending ? 'border-amber-200' : 'border-slate-200'} p-5 sm:p-6">
+          <div class="bg-white rounded-2xl shadow-xs border ${isPending ? 'border-amber-200' : 'border-blue-200'} p-5 sm:p-6">
             <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
               <div class="space-y-1">
                 <div class="flex flex-wrap items-center gap-2">
                   <span class="font-mono text-xs font-bold text-blue-700 bg-blue-50 border border-blue-200 px-2.5 py-0.5 rounded-md">
-                    Series #${escapeHTML(item.seriesNumber)} (${escapeHTML(item.id)})
+                    Series #${escapeHTML(v.seriesNumber)} (${escapeHTML(v.id)})
                   </span>
                   <span class="text-xs font-semibold text-slate-700 bg-slate-100 px-2.5 py-0.5 rounded-md">
-                    ${escapeHTML(item.divisionOffice)}
+                    ${escapeHTML(v.divisionOffice)}
                   </span>
-                  <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold border ${statusBadge}">
-                    ${escapeHTML(item.status)}
+                  <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold border ${isPending ? 'bg-amber-100 text-amber-800 border-amber-200' : 'bg-blue-100 text-blue-800 border-blue-200'}">
+                    ${escapeHTML(v.status)}
                   </span>
-                  <span class="text-xs text-slate-400">&bull; ${escapeHTML(formatTimestamp(item.submittedAt))}</span>
+                  <span class="text-xs text-slate-400">&bull; ${escapeHTML(formatTimestamp(v.submittedAt))}</span>
                 </div>
-                <h3 class="text-base font-bold text-slate-900 pt-1">${escapeHTML(item.title)}</h3>
+                <h3 class="text-base font-bold text-slate-900 pt-1">${escapeHTML(v.title)}</h3>
                 <p class="text-xs text-slate-600">
-                  Schedule: <span class="font-semibold text-slate-800">${escapeHTML(formatDisplayDate(item.dateOfMeeting))}</span> at <span class="font-semibold text-slate-800">${escapeHTML(formatDisplayTime(item.timeOfMeeting))}</span> (${escapeHTML(item.lengthHours)} hr/s)
+                  Schedule: <span class="font-semibold text-slate-800">${escapeHTML(formatDisplayDate(v.dateOfMeeting))}</span> at <span class="font-semibold text-slate-800">${escapeHTML(formatDisplayTime(v.timeOfMeeting))}</span> (${escapeHTML(v.lengthHours)} hr/s)
                 </p>
+                ${v.requesterName ? `
+                  <p class="text-xs text-slate-500">
+                    Requested By: <span class="font-semibold text-slate-700">${escapeHTML(v.requesterName)}</span> (${escapeHTML(v.requesterEmail || 'N/A')})
+                  </p>
+                ` : ''}
                 <p class="text-xs text-slate-500">
-                  Host &amp; Co-Host: <span class="font-medium text-slate-700">${escapeHTML(item.hostAndCoHost)}</span> &bull; Office Email: <span class="text-slate-700">${escapeHTML(item.officeEmail)}</span>
+                  Host &amp; Co-Host: <span class="font-semibold text-slate-700">${escapeHTML(v.hostAndCoHost)}</span> &bull; Office Email: ${escapeHTML(v.officeEmail)}
                 </p>
               </div>
 
               <div class="flex flex-wrap items-center gap-2 shrink-0">
-                <button
-                  type="button"
-                  onclick="openVcApproveModal('${escapeHTML(item.id)}')"
-                  class="px-3.5 py-1.5 text-xs font-semibold rounded-xl bg-blue-600 hover:bg-blue-700 text-white transition-colors"
-                >
-                  ${hasDetails ? 'Edit Meeting Details' : 'Paste Meeting Details & Approve'}
-                </button>
-                ${!isPending ? `
+                ${isPending ? `
                   <button
                     type="button"
-                    onclick="cycleVcRequestStatus('${escapeHTML(item.id)}')"
-                    class="px-3.5 py-1.5 text-xs font-semibold rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 transition-colors"
+                    onclick="openVcApproveModal('${escapeHTML(v.id)}')"
+                    class="px-3.5 py-2 text-xs font-semibold rounded-xl bg-blue-600 hover:bg-blue-700 text-white shadow-xs transition-colors"
                   >
-                    ${isApproved ? 'Mark Completed' : 'Reset to Pending'}
+                    Paste Meeting Details &amp; Approve
                   </button>
-                ` : ''}
+                ` : `
+                  <button
+                    type="button"
+                    onclick="openVcApproveModal('${escapeHTML(v.id)}')"
+                    class="px-3 py-1.5 text-xs font-semibold rounded-xl border border-blue-300 bg-blue-50 hover:bg-blue-100 text-blue-700 transition-colors"
+                  >
+                    Edit Details
+                  </button>
+                  <button
+                    type="button"
+                    onclick="cycleVcRequestStatus('${escapeHTML(v.id)}')"
+                    class="px-3 py-1.5 text-xs font-semibold rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 transition-colors"
+                  >
+                    ${v.status === 'Scheduled / Approved' ? 'Mark Completed' : 'Reset to Pending'}
+                  </button>
+                `}
               </div>
             </div>
 
-            <div class="mt-3.5 bg-slate-50 border border-slate-200/80 rounded-xl p-3.5 text-xs text-slate-700 space-y-2">
-              <div>
-                <div class="flex items-center justify-between gap-2">
-                  <span class="font-semibold text-slate-800">Meeting Details:</span>
-                  ${hasDetails ? `
-                    <button
-                      type="button"
-                      onclick="copyVcMeetingDetails('${escapeHTML(item.id)}')"
-                      class="px-2.5 py-0.5 text-[11px] font-semibold text-blue-700 bg-blue-50 hover:bg-blue-100 border border-blue-200 rounded-md transition-colors"
-                    >
-                      Copy Details
-                    </button>
-                  ` : ''}
-                </div>
-                ${hasDetails
-                  ? `<div class="mt-1.5 font-mono text-xs text-slate-800 whitespace-pre-wrap break-words bg-white p-3 rounded-lg border border-slate-200">${formatMeetingDetailsHtml(item.webexLink)}</div>`
-                  : `<span class="block mt-1 font-mono text-amber-700">${escapeHTML(item.webexLink || 'Awaiting Admin Meeting Details')}</span>`
-                }
+            <div class="mt-3.5 bg-slate-50 border border-slate-200/80 rounded-xl p-3.5 text-xs space-y-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <p class="font-semibold text-slate-800">Meeting Details:</p>
+                ${hasDetails ? `
+                  <button
+                    type="button"
+                    onclick="copyVcMeetingDetails('${escapeHTML(v.id)}')"
+                    class="px-2.5 py-1 text-[11px] font-semibold text-blue-700 bg-blue-50 hover:bg-blue-100 border border-blue-200 rounded-lg transition-colors"
+                  >
+                    Copy Details
+                  </button>
+                ` : ''}
               </div>
-              <p><span class="font-semibold text-slate-800">Recording:</span> ${escapeHTML(item.recordingSendTo || 'Not Requested')} &bull; <span class="font-semibold text-slate-800">Unlocking:</span> ${escapeHTML(item.unlockingOption || 'Standard')}</p>
-              ${item.remarks ? `<p><span class="font-semibold text-slate-800">Remarks:</span> ${escapeHTML(item.remarks)}</p>` : ''}
+              ${hasDetails
+                ? `<div class="font-mono text-xs text-slate-800 whitespace-pre-wrap break-words bg-white p-3 rounded-lg border border-slate-200">${formatMeetingDetailsHtml(v.webexLink)}</div>`
+                : `<p class="font-mono text-amber-700">${escapeHTML(v.webexLink || 'Awaiting Admin Meeting Details')}</p>`
+              }
+              <p class="text-slate-500 pt-1">
+                <span class="font-semibold text-slate-700">Recording:</span> ${escapeHTML(v.recordingSendTo)} &bull;
+                <span class="font-semibold text-slate-700">Unlocking:</span> ${escapeHTML(v.unlockingOption)}
+              </p>
+              ${v.remarks ? `<p class="text-slate-600"><span class="font-semibold text-slate-700">Remarks:</span> ${escapeHTML(v.remarks)}</p>` : ''}
             </div>
           </div>
         `;
@@ -3695,27 +3746,20 @@
       const slList = getStarlinkRequests();
       const searchEl = document.getElementById('searchStarlinkRequests');
       const statusEl = document.getElementById('filterStarlinkStatus');
+
       const query = searchEl ? searchEl.value.trim().toLowerCase() : '';
       const statusFilter = statusEl ? statusEl.value : 'ALL';
 
-      const totalCount = slList.length;
       const returnedCount = slList.filter((s) => s.status === 'Returned').length;
-      const activeCount = totalCount - returnedCount;
+      const activeCount = slList.length - returnedCount;
 
-      document.getElementById('sl-stat-total').textContent = String(totalCount);
+      document.getElementById('sl-stat-total').textContent = String(slList.length);
       document.getElementById('sl-stat-active').textContent = String(activeCount);
       document.getElementById('sl-stat-returned').textContent = String(returnedCount);
 
-      const filtered = slList.filter((item) => {
-        const matchesStatus = statusFilter === 'ALL' || item.status === statusFilter;
-        const haystack = [
-          item.id,
-          item.borrowerName,
-          item.email,
-          item.programUnit,
-          item.activityTitle,
-          item.activityLocation
-        ].join(' ').toLowerCase();
+      const filtered = slList.filter((s) => {
+        const matchesStatus = statusFilter === 'ALL' || s.status === statusFilter;
+        const haystack = [s.id, s.borrowerName, s.email, s.programUnit, s.activityTitle, s.activityLocation].join(' ').toLowerCase();
         return matchesStatus && (!query || haystack.includes(query));
       });
 
@@ -3723,70 +3767,58 @@
         container.innerHTML = `
           <div class="bg-slate-50 rounded-2xl border border-slate-200 p-10 text-center">
             <p class="text-sm font-bold text-slate-800">No Starlink Borrower Requests Found</p>
-            <p class="text-xs text-slate-500 mt-1">Adjust your search filters or submit a new Starlink Borrower form.</p>
+            <p class="text-xs text-slate-500 mt-1">Adjust your search filter or click "Sync Google Sheets".</p>
           </div>
         `;
         return;
       }
 
-      container.innerHTML = filtered.map((item) => {
-        const isReturned = item.status === 'Returned';
-        const isApproved = item.status === 'Approved / Borrowed';
-        const statusBadge = isReturned
-          ? 'bg-emerald-100 text-emerald-800 border-emerald-200'
-          : (isApproved ? 'bg-indigo-100 text-indigo-800 border-indigo-200' : 'bg-amber-100 text-amber-800 border-amber-200');
-        const nextBtnLabel = item.status === 'Pending'
-          ? 'Approve & Release Unit'
-          : (isApproved ? 'Mark Returned' : 'Reset to Pending');
-
+      container.innerHTML = filtered.map((s) => {
+        const isReturned = s.status === 'Returned';
         return `
           <div class="bg-white rounded-2xl shadow-xs border ${isReturned ? 'border-slate-200' : 'border-indigo-200'} p-5 sm:p-6">
             <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
               <div class="space-y-1">
                 <div class="flex flex-wrap items-center gap-2">
                   <span class="font-mono text-xs font-bold text-indigo-700 bg-indigo-50 border border-indigo-200 px-2.5 py-0.5 rounded-md">
-                    ${escapeHTML(item.id)}
+                    ${escapeHTML(s.id)}
                   </span>
                   <span class="text-xs font-semibold text-slate-700 bg-slate-100 px-2.5 py-0.5 rounded-md">
-                    ${escapeHTML(item.programUnit)}
+                    ${escapeHTML(s.programUnit)}
                   </span>
-                  <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold border ${statusBadge}">
-                    ${escapeHTML(item.status)}
+                  <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold border ${isReturned ? 'bg-emerald-100 text-emerald-800 border-emerald-200' : 'bg-indigo-100 text-indigo-800 border-indigo-200'}">
+                    ${escapeHTML(s.status)}
                   </span>
-                  <span class="text-xs text-slate-400">&bull; ${escapeHTML(formatTimestamp(item.submittedAt))}</span>
+                  <span class="text-xs text-slate-400">&bull; ${escapeHTML(formatTimestamp(s.submittedAt))}</span>
                 </div>
-                <h3 class="text-base font-bold text-slate-900 pt-1">${escapeHTML(item.activityTitle)}</h3>
+                <h3 class="text-base font-bold text-slate-900 pt-1">${escapeHTML(s.activityTitle)}</h3>
                 <p class="text-xs text-slate-600">
-                  Borrower: <span class="font-semibold text-slate-800">${escapeHTML(item.borrowerName)}</span> (${escapeHTML(item.position)}) &bull; ${escapeHTML(item.email)}
+                  Borrower: <span class="font-semibold text-slate-800">${escapeHTML(s.borrowerName)}</span> (${escapeHTML(s.position)}) &bull; ${escapeHTML(s.email)}
                 </p>
                 <p class="text-xs text-slate-500">
-                  Location: <span class="font-medium text-slate-700">${escapeHTML(item.activityLocation)}</span> &bull; Activity: <span class="font-medium text-slate-700">${escapeHTML(formatDisplayDate(item.resStartDate))} to ${escapeHTML(formatDisplayDate(item.resEndDate))}</span>
+                  Location: <span class="font-semibold text-slate-700">${escapeHTML(s.activityLocation)}</span>
                 </p>
               </div>
 
-              <div class="flex flex-wrap items-center gap-2 shrink-0">
+              <div class="shrink-0">
                 <button
                   type="button"
-                  onclick="cycleStarlinkRequestStatus('${escapeHTML(item.id)}')"
-                  class="px-3.5 py-1.5 text-xs font-semibold rounded-xl ${isReturned ? 'border border-slate-300 bg-white hover:bg-slate-50 text-slate-700' : 'bg-indigo-600 hover:bg-indigo-700 text-white'} transition-colors"
+                  onclick="cycleStarlinkRequestStatus('${escapeHTML(s.id)}')"
+                  class="px-3.5 py-2 text-xs font-semibold rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white shadow-xs transition-colors"
                 >
-                  ${nextBtnLabel}
+                  Advance Status
                 </button>
               </div>
             </div>
 
-            <div class="mt-3.5 bg-slate-50 border border-slate-200/80 rounded-xl p-3.5 text-xs text-slate-700 space-y-1">
-              <p><span class="font-semibold text-slate-800">Date Borrowed:</span> ${escapeHTML(item.dateBorrowed ? formatDisplayDate(item.dateBorrowed) : 'Not yet released')} &bull; <span class="font-semibold text-slate-800">Date Returned:</span> ${escapeHTML(item.dateReturned ? formatDisplayDate(item.dateReturned) : 'Pending return')}</p>
-              ${item.remarks ? `<p><span class="font-semibold text-slate-800">Remarks:</span> ${escapeHTML(item.remarks)}</p>` : ''}
+            <div class="mt-3.5 bg-slate-50 border border-slate-200/80 rounded-xl p-3.5 text-xs text-slate-700 grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <p><span class="font-semibold text-slate-800">Activity Reservation:</span> ${escapeHTML(formatDisplayDate(s.resStartDate))} to ${escapeHTML(formatDisplayDate(s.resEndDate))}</p>
+              <p><span class="font-semibold text-slate-800">Borrowed / Return:</span> ${escapeHTML(formatDisplayDate(s.dateBorrowed))} to ${escapeHTML(formatDisplayDate(s.dateReturned))}</p>
+              ${s.remarks ? `<p class="sm:col-span-2 text-slate-600"><span class="font-semibold text-slate-800">Remarks:</span> ${escapeHTML(s.remarks)}</p>` : ''}
             </div>
           </div>
         `;
       }).join('');
-    }
-
-    function scrollToPriorityQueue() {
-      const el = document.getElementById('priority-queue-section');
-      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
 
     function openAdminVcRecords() {
@@ -3799,72 +3831,64 @@
       switchAdminRecordSubtab('starlink');
     }
 
+    function scrollToPriorityQueue() {
+      const el = document.getElementById('priority-queue-section');
+      if (el) el.scrollIntoView({ behavior: 'smooth' });
+    }
+
     function renderDashboard() {
       const tickets = getTickets();
       const vcList = getVcRequests();
       const slList = getStarlinkRequests();
 
-      const solvedTats = tickets.filter((t) => String(t.solved).toUpperCase() === 'YES').length;
-      const unsolvedTats = tickets.length - solvedTats;
-      const resRate = tickets.length > 0 ? Math.round((solvedTats / tickets.length) * 100) : 0;
-      const pendingVc = vcList.filter((v) => v.status === 'Pending').length;
+      const totalTickets = tickets.length;
+      const solvedTickets = tickets.filter((t) => String(t.solved).toUpperCase() === 'YES').length;
+      const openTickets = totalTickets - solvedTickets;
+      const solvedRate = totalTickets > 0 ? Math.round((solvedTickets / totalTickets) * 100) : 0;
 
-      const kpiTotal = document.getElementById('dash-kpi-total');
-      const kpiSolved = document.getElementById('dash-kpi-solved');
-      const kpiRate = document.getElementById('dash-kpi-rate');
-      const kpiProgress = document.getElementById('dash-kpi-progress');
-      const kpiOpen = document.getElementById('dash-kpi-open');
-      const kpiVcTotal = document.getElementById('dash-kpi-vc-total');
-      const kpiVcPending = document.getElementById('dash-kpi-vc-pending');
-      const kpiSlTotal = document.getElementById('dash-kpi-sl-total');
+      const vcPending = vcList.filter((v) => v.status === 'Pending').length;
 
-      if (kpiTotal) kpiTotal.textContent = String(tickets.length);
-      if (kpiSolved) kpiSolved.textContent = String(solvedTats);
-      if (kpiRate) kpiRate.textContent = `${resRate}%`;
-      if (kpiProgress) kpiProgress.style.width = `${resRate}%`;
-      if (kpiOpen) kpiOpen.textContent = String(unsolvedTats);
-      if (kpiVcTotal) kpiVcTotal.textContent = String(vcList.length);
-      if (kpiVcPending) kpiVcPending.textContent = `${pendingVc} Pending`;
-      if (kpiSlTotal) kpiSlTotal.textContent = String(slList.length);
+      document.getElementById('dash-kpi-total').textContent = String(totalTickets);
+      document.getElementById('dash-kpi-solved').textContent = String(solvedTickets);
+      document.getElementById('dash-kpi-rate').textContent = `${solvedRate}%`;
+      document.getElementById('dash-kpi-progress').style.width = `${solvedRate}%`;
+      document.getElementById('dash-kpi-open').textContent = String(openTickets);
+      document.getElementById('dash-kpi-vc-total').textContent = String(vcList.length);
+      document.getElementById('dash-kpi-vc-pending').textContent = `${vcPending} Pending`;
+      document.getElementById('dash-kpi-sl-total').textContent = String(slList.length);
 
+      document.getElementById('status-box-yes').textContent = String(solvedTickets);
+      document.getElementById('status-box-no').textContent = String(openTickets);
+
+      // System counts
       const ihomisCount = tickets.filter((t) => String(t.infoSystem).toLowerCase().includes('ihomis')).length;
       const iclinicCount = tickets.filter((t) => String(t.infoSystem).toLowerCase().includes('iclinic')).length;
-      const ihomisPct = tickets.length ? Math.round((ihomisCount / tickets.length) * 100) : 0;
-      const iclinicPct = tickets.length ? Math.round((iclinicCount / tickets.length) * 100) : 0;
+      const ihomisPct = totalTickets > 0 ? Math.round((ihomisCount / totalTickets) * 100) : 0;
+      const iclinicPct = totalTickets > 0 ? Math.round((iclinicCount / totalTickets) * 100) : 0;
 
-      const legIhomis = document.getElementById('legend-ihomis-count');
-      const legIclinic = document.getElementById('legend-iclinic-count');
-      if (legIhomis) legIhomis.textContent = `${ihomisCount} (${ihomisPct}%)`;
-      if (legIclinic) legIclinic.textContent = `${iclinicCount} (${iclinicPct}%)`;
+      document.getElementById('legend-ihomis-count').textContent = `${ihomisCount} (${ihomisPct}%)`;
+      document.getElementById('legend-iclinic-count').textContent = `${iclinicCount} (${iclinicPct}%)`;
 
-      const statusBoxYes = document.getElementById('status-box-yes');
-      const statusBoxNo = document.getElementById('status-box-no');
-      if (statusBoxYes) statusBoxYes.textContent = String(solvedTats);
-      if (statusBoxNo) statusBoxNo.textContent = String(unsolvedTats);
-
-      const openTickets = tickets.filter((t) => String(t.solved).toUpperCase() !== 'YES');
-      const queuePill = document.getElementById('queue-count-pill');
+      // Unresolved priority queue table
       const queueBody = document.getElementById('dash-priority-queue-body');
-      if (queuePill) queuePill.textContent = `${openTickets.length} Pending`;
+      const unresolvedList = tickets.filter((t) => String(t.solved).toUpperCase() !== 'YES');
+      document.getElementById('queue-count-pill').textContent = `${unresolvedList.length} Pending`;
 
       if (queueBody) {
-        if (openTickets.length === 0) {
+        if (unresolvedList.length === 0) {
           queueBody.innerHTML = `
             <tr>
               <td colspan="5" class="py-8 px-6 text-center text-xs text-slate-500">
-                All TATS tickets are currently marked Solved (YES). Great job!
+                All TATS tickets are currently resolved!
               </td>
             </tr>
           `;
         } else {
-          queueBody.innerHTML = openTickets.slice(0, 8).map((t) => `
+          queueBody.innerHTML = unresolvedList.slice(0, 8).map((t) => `
             <tr class="hover:bg-slate-50/80 transition-colors">
               <td class="py-3.5 px-6 font-mono text-xs font-bold text-teal-700">${escapeHTML(t.id)}</td>
-              <td class="py-3.5 px-6">
-                <p class="font-semibold text-slate-900 text-xs sm:text-sm">${escapeHTML(t.provinceFacility)}</p>
-                <p class="text-xs text-slate-500">${escapeHTML(t.fullName)}</p>
-              </td>
-              <td class="py-3.5 px-6 text-xs font-medium text-slate-700">${escapeHTML(t.infoSystem)}</td>
+              <td class="py-3.5 px-6 text-xs font-semibold text-slate-800">${escapeHTML(t.provinceFacility)}</td>
+              <td class="py-3.5 px-6 text-xs text-slate-600">${escapeHTML(t.infoSystem)}</td>
               <td class="py-3.5 px-6 font-mono text-xs text-slate-700">${escapeHTML(t.anydeskAddress || 'N/A')}</td>
               <td class="py-3.5 px-6 text-right">
                 <button
@@ -3880,88 +3904,88 @@
         }
       }
 
+      // Render Chart.js visuals safely
       if (typeof Chart === 'undefined') return;
 
-      const dateGroups = {};
+      // 1. Trend Chart
+      const dateMap = {};
       tickets.forEach((t) => {
-        const dayKey = t.submittedAt ? String(t.submittedAt).slice(0, 10) : 'Unknown';
-        if (!dateGroups[dayKey]) dateGroups[dayKey] = { total: 0, solved: 0 };
-        dateGroups[dayKey].total += 1;
-        if (String(t.solved).toUpperCase() === 'YES') dateGroups[dayKey].solved += 1;
+        const dKey = formatDisplayDate(t.submittedAt);
+        if (!dateMap[dKey]) dateMap[dKey] = { total: 0, solved: 0 };
+        dateMap[dKey].total += 1;
+        if (String(t.solved).toUpperCase() === 'YES') dateMap[dKey].solved += 1;
       });
-      const sortedDates = Object.keys(dateGroups).sort();
-      const ctxTrend = document.getElementById('chartTrend');
-      if (ctxTrend) {
-        if (dashboardCharts.trend) dashboardCharts.trend.destroy();
-        dashboardCharts.trend = new Chart(ctxTrend, {
+      const trendLabels = Object.keys(dateMap).reverse().slice(-7);
+      const trendTotals = trendLabels.map((l) => dateMap[l].total);
+      const trendSolved = trendLabels.map((l) => dateMap[l].solved);
+
+      if (dashboardCharts.trend) dashboardCharts.trend.destroy();
+      const trendCtx = document.getElementById('chartTrend');
+      if (trendCtx) {
+        dashboardCharts.trend = new Chart(trendCtx, {
           type: 'line',
           data: {
-            labels: sortedDates.length ? sortedDates : ['No Data'],
+            labels: trendLabels.length ? trendLabels : ['Today'],
             datasets: [
               {
-                label: 'Submitted',
-                data: sortedDates.length ? sortedDates.map((d) => dateGroups[d].total) : [0],
+                label: 'Total Submitted',
+                data: trendTotals.length ? trendTotals : [0],
                 borderColor: '#0d9488',
                 backgroundColor: 'rgba(13, 148, 136, 0.12)',
-                fill: true,
-                tension: 0.35
+                tension: 0.35,
+                fill: true
               },
               {
                 label: 'Solved (YES)',
-                data: sortedDates.length ? sortedDates.map((d) => dateGroups[d].solved) : [0],
+                data: trendSolved.length ? trendSolved : [0],
                 borderColor: '#10b981',
-                backgroundColor: 'rgba(16, 185, 129, 0.08)',
-                fill: false,
-                tension: 0.35
+                backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                tension: 0.35,
+                fill: false
               }
             ]
           },
-          options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
-          }
+          options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
         });
       }
 
-      const ctxSys = document.getElementById('chartSystems');
-      if (ctxSys) {
-        if (dashboardCharts.systems) dashboardCharts.systems.destroy();
-        dashboardCharts.systems = new Chart(ctxSys, {
+      // 2. Systems Doughnut
+      if (dashboardCharts.systems) dashboardCharts.systems.destroy();
+      const sysCtx = document.getElementById('chartSystems');
+      if (sysCtx) {
+        dashboardCharts.systems = new Chart(sysCtx, {
           type: 'doughnut',
           data: {
             labels: ['iHOMIS, HBSYS, IHOMIS+', 'iClinicSys'],
             datasets: [{
               data: [ihomisCount, iclinicCount],
               backgroundColor: ['#0d9488', '#3b82f6'],
-              borderWidth: 2
+              borderWidth: 0
             }]
           },
-          options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: { legend: { display: false } }
-          }
+          options: { responsive: true, maintainAspectRatio: false, cutout: '68%', plugins: { legend: { display: false } } }
         });
       }
 
+      // 3. Top Facilities Bar
       const facCounts = {};
       tickets.forEach((t) => {
-        const fac = String(t.provinceFacility || 'Unspecified').trim();
-        facCounts[fac] = (facCounts[fac] || 0) + 1;
+        const name = t.provinceFacility || 'Unknown';
+        facCounts[name] = (facCounts[name] || 0) + 1;
       });
-      const topFacs = Object.entries(facCounts).sort((a, b) => b[1] - a[1]).slice(0, 6);
-      const ctxFac = document.getElementById('chartFacilities');
-      if (ctxFac) {
-        if (dashboardCharts.facilities) dashboardCharts.facilities.destroy();
-        dashboardCharts.facilities = new Chart(ctxFac, {
+      const topFacs = Object.entries(facCounts).sort((a, b) => b[1] - a[1]).slice(0, 5);
+
+      if (dashboardCharts.facilities) dashboardCharts.facilities.destroy();
+      const facCtx = document.getElementById('chartFacilities');
+      if (facCtx) {
+        dashboardCharts.facilities = new Chart(facCtx, {
           type: 'bar',
           data: {
             labels: topFacs.length ? topFacs.map((f) => f[0]) : ['No Data'],
             datasets: [{
               label: 'Tickets',
               data: topFacs.length ? topFacs.map((f) => f[1]) : [0],
-              backgroundColor: '#0284c7',
+              backgroundColor: '#0f766e',
               borderRadius: 6
             }]
           },
@@ -3969,30 +3993,26 @@
             indexAxis: 'y',
             responsive: true,
             maintainAspectRatio: false,
-            plugins: { legend: { display: false } },
-            scales: { x: { beginAtZero: true, ticks: { precision: 0 } } }
+            plugins: { legend: { display: false } }
           }
         });
       }
 
-      const ctxStatus = document.getElementById('chartStatus');
-      if (ctxStatus) {
-        if (dashboardCharts.status) dashboardCharts.status.destroy();
-        dashboardCharts.status = new Chart(ctxStatus, {
+      // 4. Status Pie
+      if (dashboardCharts.status) dashboardCharts.status.destroy();
+      const statusCtx = document.getElementById('chartStatus');
+      if (statusCtx) {
+        dashboardCharts.status = new Chart(statusCtx, {
           type: 'doughnut',
           data: {
             labels: ['Solved (YES)', 'Unsolved (No)'],
             datasets: [{
-              data: [solvedTats, unsolvedTats],
+              data: [solvedTickets, openTickets],
               backgroundColor: ['#10b981', '#f59e0b'],
-              borderWidth: 2
+              borderWidth: 0
             }]
           },
-          options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: { legend: { display: false } }
-          }
+          options: { responsive: true, maintainAspectRatio: false, cutout: '65%', plugins: { legend: { display: false } } }
         });
       }
     }
@@ -4003,79 +4023,86 @@
         return;
       }
       if (typeof XLSX === 'undefined') {
-        showToast('Export Unavailable', 'Excel export library is still loading.', 'warning');
+        showToast('Export Unavailable', 'Excel library not loaded.', 'error');
         return;
       }
 
       const wb = XLSX.utils.book_new();
+
       const tatsRows = getTickets().map((t) => ({
         'Ticket ID': t.id,
-        'Submitted At': t.submittedAt,
+        'Submitted At': formatTimestamp(t.submittedAt),
         'Full Name': t.fullName,
         'Email': t.email,
         'Province / Facility': t.provinceFacility,
-        'Information System': t.infoSystem,
+        'Concerned System': t.infoSystem,
         'Error Description': t.errorDescription,
-        'AnyDesk': t.anydeskAddress,
-        'Solved': t.solved
+        'AnyDesk ID': t.anydeskAddress,
+        'Solved?': t.solved,
+        'Attachment': (t.attachment && t.attachment.name) || t.attachmentName || 'None'
       }));
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(tatsRows), 'TATS Tickets');
+
       const vcRows = getVcRequests().map((v) => ({
-        'Series #': v.seriesNumber,
         'Request ID': v.id,
-        'Submitted At': v.submittedAt,
-        'Meeting Title': v.title,
-        'Date': v.dateOfMeeting,
-        'Time': v.timeOfMeeting,
-        'Hours': v.lengthHours,
+        'Series Number': v.seriesNumber,
+        'Submitted At': formatTimestamp(v.submittedAt),
+        'Requester Name': v.requesterName || '',
+        'Requester Email': v.requesterEmail || '',
+        'Title of Meeting': v.title,
+        'Date of Meeting': formatDisplayDate(v.dateOfMeeting),
+        'Time of Meeting': formatDisplayTime(v.timeOfMeeting),
+        'Length (Hours)': v.lengthHours,
+        'Division / Unit': v.divisionOffice,
         'Host & Co-Host': v.hostAndCoHost,
         'Office Email': v.officeEmail,
-        'Division / Unit': v.divisionOffice,
+        'Participants': v.participants,
         'Status': v.status,
         'Meeting Details': v.webexLink
       }));
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(vcRows), 'Video Conference');
+
       const slRows = getStarlinkRequests().map((s) => ({
         'Reference ID': s.id,
-        'Borrower': s.borrowerName,
+        'Submitted At': formatTimestamp(s.submittedAt),
+        'Borrower Name': s.borrowerName,
+        'Email': s.email,
         'Position': s.position,
-        'Program/Unit': s.programUnit,
-        'Activity': s.activityTitle,
+        'Program / Unit': s.programUnit,
+        'Reservation Start': formatDisplayDate(s.resStartDate),
+        'Reservation End': formatDisplayDate(s.resEndDate),
+        'Date Borrowed': formatDisplayDate(s.dateBorrowed),
+        'Date Returned': formatDisplayDate(s.dateReturned),
+        'Activity Title': s.activityTitle,
         'Location': s.activityLocation,
-        'Start Date': s.resStartDate,
-        'End Date': s.resEndDate,
+        'Remarks': s.remarks,
         'Status': s.status
       }));
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(slRows), 'Starlink Borrower');
 
-      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(tatsRows.length ? tatsRows : [{ Note: 'No records' }]), 'TATS Tickets');
-      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(vcRows.length ? vcRows : [{ Note: 'No records' }]), 'Video Conference');
-      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(slRows.length ? slRows : [{ Note: 'No records' }]), 'Starlink Borrower');
-
-      XLSX.writeFile(wb, `TATS_Portal_Records_${new Date().toISOString().slice(0, 10)}.xlsx`);
-      showToast('Excel Exported', 'Downloaded TATS_Portal_Records workbook.', 'success');
+      const dateStamp = new Date().toISOString().slice(0, 10);
+      XLSX.writeFile(wb, `TATS_Portal_Records_${dateStamp}.xlsx`);
+      showToast('Excel Exported', `Downloaded TATS_Portal_Records_${dateStamp}.xlsx`, 'success');
     }
 
     // =========================================================================
     // INITIALIZATION
     // =========================================================================
 
-    function initTatsPortal() {
+    document.addEventListener('DOMContentLoaded', () => {
       setupTatsDropZone();
-      const isAdmin = isAdminAuthenticated();
-      applyRoleUI(isAdmin ? 'admin' : 'client');
-      refreshTatsTicketNumberDisplay();
-      refreshVcSeriesNumberDisplay();
-      refreshStarlinkSeriesNumberDisplay();
       updateTicketCountBadge();
 
-      if (isAdmin) {
+      if (isAdminAuthenticated()) {
+        applyRoleUI('admin');
         switchTab('dashboard');
       } else {
+        applyRoleUI('client');
         switchTab('submit');
       }
 
       syncFromSharedDatabase(false);
-    }
-
-    window.addEventListener('DOMContentLoaded', initTatsPortal);
+    });
   </script>
 </body>
 </html>
