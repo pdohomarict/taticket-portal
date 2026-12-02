@@ -683,46 +683,54 @@
           <p id="err-errorDescription" class="hidden text-xs font-medium text-rose-600 mt-2">Please provide a description of the error encountered.</p>
         </div>
 
-        <!-- 6. Screenshot / Attachment * -->
+        <!-- 6. Screenshots / Attachments (Supports Multiple Files) * -->
         <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
-          <label class="block text-base font-semibold text-slate-900">
-            6. Upload Screenshot of Error / Supporting Document <span class="text-rose-600">*</span>
-          </label>
-          <p class="text-xs text-slate-500 mt-0.5 mb-3">Drag &amp; drop or click to upload an image (JPG, PNG) or PDF (max 10MB).</p>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <label class="block text-base font-semibold text-slate-900">
+              6. Upload Screenshot(s) of Error / Supporting Documents <span class="text-rose-600">*</span>
+            </label>
+            <span id="attachmentCountBadge" class="hidden text-xs font-bold text-teal-800 bg-teal-50 border border-teal-200 px-2.5 py-0.5 rounded-full">
+              0 files attached
+            </span>
+          </div>
+          <p class="text-xs text-slate-500 mt-0.5 mb-3">Drag &amp; drop or click to upload one or multiple screenshots (JPG, PNG) or PDFs (up to 6 files, max 10MB each).</p>
 
           <div
             id="dropZone"
             class="border-2 border-dashed border-slate-300 hover:border-teal-500 rounded-2xl p-6 text-center cursor-pointer transition-colors bg-slate-50/70"
           >
-            <input type="file" id="screenshotInput" accept="image/*,.pdf" class="hidden" />
+            <input type="file" id="screenshotInput" accept="image/*,.pdf" multiple class="hidden" />
             <svg xmlns="http://www.w3.org/2000/svg" class="w-9 h-9 text-teal-600 mx-auto mb-2" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
               <path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
             </svg>
-            <p class="text-sm font-semibold text-slate-800">Click to select file or drag and drop here</p>
-            <p class="text-xs text-slate-400 mt-1">Supports PNG, JPG, JPEG, or PDF</p>
+            <p class="text-sm font-semibold text-slate-800">Click to select files or drag and drop multiple files here</p>
+            <p class="text-xs text-slate-400 mt-1">Supports multiple PNG, JPG, JPEG, or PDF attachments</p>
           </div>
 
-          <!-- Attachment Preview Card -->
-          <div id="filePreviewCard" class="hidden mt-4 bg-slate-50 border border-slate-200 rounded-xl p-3.5 flex items-center justify-between gap-3">
-            <div class="flex items-center gap-3 min-w-0">
-              <img id="previewImage" src="" alt="Preview" class="w-12 h-12 rounded-lg object-cover border border-slate-200 shrink-0" />
-              <div id="previewPdfIcon" class="hidden w-12 h-12 rounded-lg bg-rose-100 text-rose-600 flex items-center justify-center font-bold text-xs shrink-0">
-                PDF
-              </div>
-              <div class="min-w-0">
-                <p id="previewFileName" class="text-xs font-bold text-slate-800 truncate">screenshot.png</p>
-                <p id="previewFileMeta" class="text-[11px] text-slate-500">Compressed Image</p>
+          <!-- Multiple Attachments Preview List -->
+          <div id="filePreviewContainer" class="hidden mt-4 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-slate-600">Attached Files:</span>
+              <div class="flex items-center gap-3">
+                <button
+                  type="button"
+                  onclick="document.getElementById('screenshotInput').click()"
+                  class="text-xs font-semibold text-teal-700 hover:text-teal-800 hover:underline"
+                >
+                  + Add More Files
+                </button>
+                <button
+                  type="button"
+                  onclick="clearTatsAttachment()"
+                  class="text-xs font-semibold text-rose-600 hover:text-rose-700 hover:underline"
+                >
+                  Remove All
+                </button>
               </div>
             </div>
-            <button
-              type="button"
-              onclick="clearTatsAttachment()"
-              class="px-3 py-1.5 text-xs font-semibold text-rose-600 hover:bg-rose-50 rounded-lg border border-rose-200 transition-colors shrink-0"
-            >
-              Remove
-            </button>
+            <div id="filePreviewList" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
           </div>
-          <p id="err-screenshot" class="hidden text-xs font-medium text-rose-600 mt-2">Please attach a screenshot or PDF of the issue.</p>
+          <p id="err-screenshot" class="hidden text-xs font-medium text-rose-600 mt-2">Please attach at least one screenshot or PDF of the issue.</p>
         </div>
 
         <!-- 7. AnyDesk Address -->
@@ -1069,7 +1077,7 @@
           <div class="flex flex-wrap items-center justify-between gap-2">
             <h2 class="text-2xl font-bold text-slate-900">Starlink Portable Internet Borrower Form</h2>
             <div class="flex items-center gap-2">
-              <span class="font-medium text-xs font-semibold text-indigo-800 bg-indigo-50 border border-indigo-200 px-2.5 py-1 rounded-lg">
+              <span class="font-mono text-xs font-semibold text-indigo-800 bg-indigo-50 border border-indigo-200 px-2.5 py-1 rounded-lg">
                 Ref # assigned upon submission
               </span>
               <span class="text-xs font-medium text-rose-600 bg-rose-50 border border-rose-200 px-2.5 py-1 rounded-lg">
@@ -1379,7 +1387,7 @@
               </span>
               <h2 class="text-2xl font-bold text-slate-900 mt-2">Track My Request Status</h2>
               <p class="text-sm text-slate-500 mt-1">
-                Enter your <strong>Ticket Reference</strong>
+                Enter your <strong>TATS Ticket Reference</strong> (<span class="font-mono text-slate-700">TATS-2026-1044</span>), <strong>Video Conference Series</strong> (<span class="font-mono text-slate-700">VC-614</span>), <strong>Starlink Reference</strong> (<span class="font-mono text-slate-700">SL-2026-004</span>), or <strong>Registered Email Address</strong>.
               </p>
             </div>
             <button
@@ -1509,7 +1517,7 @@
             </div>
           </div>
 
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+          <div class="grid grid-cols-1 md:grid-cols-4 gap-3">
             <input
               type="text"
               id="searchTatsTickets"
@@ -1538,6 +1546,14 @@
               <option value="YES">Solved (YES)</option>
               <option value="No">Unsolved (No)</option>
             </select>
+            <select
+              id="sortTatsOrder"
+              onchange="renderTickets()"
+              class="rounded-xl border border-slate-300 px-3.5 py-2 text-xs font-semibold text-slate-900 bg-white focus:border-teal-600 focus:outline-none"
+            >
+              <option value="LATEST">Sort: Latest to Oldest</option>
+              <option value="OLDEST">Sort: Oldest to Latest</option>
+            </select>
           </div>
 
           <div id="tatsTicketsListContainer" class="space-y-4"></div>
@@ -1560,7 +1576,7 @@
             </div>
           </div>
 
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
             <input
               type="text"
               id="searchVcRequests"
@@ -1577,6 +1593,14 @@
               <option value="Pending">Pending</option>
               <option value="Scheduled / Approved">Scheduled / Approved</option>
               <option value="Completed">Completed</option>
+            </select>
+            <select
+              id="sortVcOrder"
+              onchange="renderVcRequestsList()"
+              class="rounded-xl border border-slate-300 px-3.5 py-2 text-xs font-semibold text-slate-900 bg-white focus:border-blue-600 focus:outline-none"
+            >
+              <option value="LATEST">Sort: Latest to Oldest</option>
+              <option value="OLDEST">Sort: Oldest to Latest</option>
             </select>
           </div>
 
@@ -1600,7 +1624,7 @@
             </div>
           </div>
 
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
             <input
               type="text"
               id="searchStarlinkRequests"
@@ -1617,6 +1641,14 @@
               <option value="Pending">Pending</option>
               <option value="Approved / Borrowed">Approved / Borrowed</option>
               <option value="Returned">Returned</option>
+            </select>
+            <select
+              id="sortStarlinkOrder"
+              onchange="renderStarlinkRequestsList()"
+              class="rounded-xl border border-slate-300 px-3.5 py-2 text-xs font-semibold text-slate-900 bg-white focus:border-indigo-600 focus:outline-none"
+            >
+              <option value="LATEST">Sort: Latest to Oldest</option>
+              <option value="OLDEST">Sort: Oldest to Latest</option>
             </select>
           </div>
 
@@ -1846,24 +1878,53 @@
   </div>
 
   <!-- ===================================================================== -->
-  <!-- ATTACHMENT IMAGE LIGHTBOX MODAL                                       -->
+  <!-- ATTACHMENT IMAGE / PDF LIGHTBOX MODAL (MULTI-ATTACHMENT GALLERY)      -->
   <!-- ===================================================================== -->
   <div id="imageModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-xs" onclick="closeImageModal()">
     <div class="bg-white rounded-2xl max-w-3xl w-full overflow-hidden shadow-2xl border border-slate-700" onclick="event.stopPropagation()">
-      <div class="flex items-center justify-between px-5 py-3.5 border-b border-slate-200">
-        <h4 id="imageModalTitle" class="text-sm font-bold text-slate-900 truncate">Error Screenshot</h4>
-        <button type="button" onclick="closeImageModal()" class="p-1 text-slate-500 hover:text-slate-900 rounded-lg">
+      <div class="flex items-center justify-between px-5 py-3.5 border-b border-slate-200 gap-3">
+        <div class="min-w-0 flex items-center gap-2.5">
+          <h4 id="imageModalTitle" class="text-sm font-bold text-slate-900 truncate">Error Screenshot</h4>
+          <span id="imageModalCounter" class="hidden text-xs font-mono font-bold text-teal-800 bg-teal-50 border border-teal-200 px-2 py-0.5 rounded-md shrink-0">
+            1 / 1
+          </span>
+        </div>
+        <button type="button" onclick="closeImageModal()" class="p-1 text-slate-500 hover:text-slate-900 rounded-lg shrink-0">
           <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
             <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
           </svg>
         </button>
       </div>
-      <div class="bg-slate-900 flex items-center justify-center max-h-[75vh] overflow-auto p-4">
-        <img id="modalFullImage" src="" alt="Full Error Attachment" class="max-w-full max-h-[68vh] rounded-lg object-contain" />
-        <iframe id="modalFullPdf" src="" title="PDF Attachment Preview" class="hidden w-full h-[68vh] rounded-lg bg-white"></iframe>
+
+      <!-- Multi-attachment selector strip -->
+      <div id="imageModalAttachmentTabs" class="hidden px-5 py-2.5 bg-slate-100 border-b border-slate-200 flex items-center gap-2 overflow-x-auto"></div>
+
+      <div class="relative bg-slate-900 flex items-center justify-center max-h-[70vh] overflow-auto p-4">
+        <button
+          id="imageModalPrevBtn"
+          type="button"
+          onclick="navigateImageModal(-1)"
+          class="hidden absolute left-3 top-1/2 -translate-y-1/2 z-10 w-9 h-9 rounded-full bg-slate-950/75 hover:bg-slate-950 text-white border border-slate-700 flex items-center justify-center shadow-lg transition-colors"
+          title="Previous attachment"
+        >
+          &larr;
+        </button>
+
+        <img id="modalFullImage" src="" alt="Full Error Attachment" class="max-w-full max-h-[64vh] rounded-lg object-contain" />
+        <iframe id="modalFullPdf" src="" title="PDF Attachment Preview" class="hidden w-full h-[64vh] rounded-lg bg-white"></iframe>
+
+        <button
+          id="imageModalNextBtn"
+          type="button"
+          onclick="navigateImageModal(1)"
+          class="hidden absolute right-3 top-1/2 -translate-y-1/2 z-10 w-9 h-9 rounded-full bg-slate-950/75 hover:bg-slate-950 text-white border border-slate-700 flex items-center justify-center shadow-lg transition-colors"
+          title="Next attachment"
+        >
+          &rarr;
+        </button>
       </div>
-      <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex justify-between items-center text-xs text-slate-500">
-        <span id="imageModalCaption"></span>
+      <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex flex-wrap justify-between items-center gap-2 text-xs text-slate-500">
+        <span id="imageModalCaption" class="truncate"></span>
         <div class="flex items-center gap-2">
           <a id="modalDownloadAttachmentBtn" href="#" download="attachment" class="hidden px-3.5 py-1.5 font-semibold text-teal-700 bg-teal-50 border border-teal-200 rounded-lg hover:bg-teal-100">
             Download File
@@ -1917,6 +1978,7 @@
     const INITIAL_VC_SERIES = 614;
     const INITIAL_TATS_SERIES = 1044;
     const INITIAL_STARLINK_SERIES = 4;
+    const MAX_TATS_ATTACHMENTS = 6;
 
     // SHA-256 fallback digest (no plaintext passcode stored in HTML source)
     const FALLBACK_PASSCODE_SHA256 = '4960e3e77c976eb95d6293d5a530871580d508174159c8789d7236f8f4bd0202';
@@ -1925,7 +1987,10 @@
     let currentRole = 'client';
     let activeTab = 'submit';
     let pendingTargetTab = 'submit';
-    let currentAttachment = null;
+    let currentAttachments = [];
+    let modalAttachmentsList = [];
+    let modalAttachmentIndex = 0;
+    let modalCurrentTicket = null;
     let lastSubmittedTicketId = '';
     let lastSubmittedType = 'tats';
     let activeAdminRecordSubtab = 'tats';
@@ -1981,10 +2046,6 @@
       });
     }
 
-    /**
-     * Formats date values (including Google Sheets ISO timestamps like 2026-12-16T16:00:00.000Z)
-     * into a clean human-readable date (e.g., Dec 17, 2026).
-     */
     function formatDisplayDate(dateVal) {
       if (!dateVal) return 'N/A';
       const str = String(dateVal).trim();
@@ -2000,10 +2061,6 @@
       return str;
     }
 
-    /**
-     * Formats time values (including Google Sheets 1899-12-30T...Z time objects and HH:mm strings)
-     * into a clean 12-hour clock time (e.g., 8:00 PM).
-     */
     function formatDisplayTime(timeVal) {
       if (!timeVal) return 'N/A';
       const str = String(timeVal).trim();
@@ -2018,6 +2075,91 @@
         return parsed.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true });
       }
       return str;
+    }
+
+    function getRecordTimestampMs(item) {
+      if (!item) return 0;
+      if (item.submittedAt) {
+        const t = new Date(item.submittedAt).getTime();
+        if (!isNaN(t)) return t;
+      }
+      const numMatch = String(item.id || '').match(/(\d+)$/);
+      return numMatch ? parseInt(numMatch[1], 10) : 0;
+    }
+
+    function sortRecordsByDateOrder(list, order) {
+      const copy = [...list];
+      copy.sort((a, b) => {
+        const diff = getRecordTimestampMs(b) - getRecordTimestampMs(a);
+        if (diff !== 0) {
+          return order === 'OLDEST' ? -diff : diff;
+        }
+        const aNum = parseInt(String(a.seriesNumber || '').replace(/\D/g, ''), 10) || 0;
+        const bNum = parseInt(String(b.seriesNumber || '').replace(/\D/g, ''), 10) || 0;
+        return order === 'OLDEST' ? (aNum - bNum) : (bNum - aNum);
+      });
+      return copy;
+    }
+
+    // =========================================================================
+    // MULTI-ATTACHMENT NORMALIZATION HELPERS (BACKWARD COMPATIBLE)
+    // =========================================================================
+
+    function getTicketAttachmentsList(ticket) {
+      if (!ticket) return [];
+      if (Array.isArray(ticket.attachments) && ticket.attachments.length > 0) {
+        return ticket.attachments.map((att, idx) => ({
+          name: att.name || `Attachment ${idx + 1}`,
+          type: att.type || (String(att.name || '').toLowerCase().endsWith('.pdf') ? 'application/pdf' : 'image/jpeg'),
+          sizeLabel: att.sizeLabel || 'File',
+          dataUrl: att.dataUrl || ''
+        }));
+      }
+
+      if (ticket.attachmentData && typeof ticket.attachmentData === 'string') {
+        const trimmed = ticket.attachmentData.trim();
+        if (trimmed.startsWith('[')) {
+          try {
+            const parsed = JSON.parse(trimmed);
+            if (Array.isArray(parsed) && parsed.length > 0) {
+              return parsed.map((att, idx) => ({
+                name: att.name || `Attachment ${idx + 1}`,
+                type: att.type || (String(att.dataUrl || '').includes('/preview') || String(att.name || '').toLowerCase().endsWith('.pdf') ? 'application/pdf' : 'image/jpeg'),
+                sizeLabel: att.sizeLabel || 'Cloud',
+                dataUrl: att.dataUrl || ''
+              }));
+            }
+          } catch (e) {}
+        }
+      }
+
+      const singleDataUrl = (ticket.attachment && ticket.attachment.dataUrl) || ticket.attachmentData || '';
+      const singleName = (ticket.attachment && ticket.attachment.name) ||
+        (ticket.attachmentName && ticket.attachmentName !== 'None' ? ticket.attachmentName : '');
+
+      if (singleDataUrl || singleName) {
+        const isPdf = String(singleDataUrl).startsWith('data:application/pdf') ||
+          String(singleDataUrl).includes('/preview') ||
+          String(singleName).toLowerCase().endsWith('.pdf');
+        return [{
+          name: singleName || 'Attachment',
+          type: isPdf ? 'application/pdf' : 'image/jpeg',
+          sizeLabel: (ticket.attachment && ticket.attachment.sizeLabel) || 'File',
+          dataUrl: singleDataUrl
+        }];
+      }
+
+      return [];
+    }
+
+    function isAttachmentPdf(att) {
+      if (!att) return false;
+      const url = String(att.dataUrl || '');
+      const name = String(att.name || '').toLowerCase();
+      return att.type === 'application/pdf' ||
+        url.startsWith('data:application/pdf') ||
+        url.includes('/preview') ||
+        name.endsWith('.pdf');
     }
 
     // =========================================================================
@@ -2184,7 +2326,6 @@
         return;
       }
 
-      // Show Data Privacy Act of 2012 Notice & Consent first before proceeding to client requests
       if (currentRole !== 'admin' && !hasAcceptedPrivacyGate()) {
         pendingTargetTab = tabName;
         const allViews = ['privacy-gate', 'submit', 'vc-request', 'starlink-request', 'client-status', 'dashboard', 'tracker'];
@@ -2441,18 +2582,18 @@
             const existingLocal = getTickets();
             const normalizedTats = result.data.tats.map((t) => {
               const localMatch = existingLocal.find((loc) => loc.id === t.id);
-              const resolvedDataUrl = t.attachmentData || (localMatch && localMatch.attachment ? localMatch.attachment.dataUrl : '');
-              const isPdfFile = (t.attachmentName && String(t.attachmentName).toLowerCase().endsWith('.pdf')) || String(resolvedDataUrl).startsWith('data:application/pdf');
+              const cloudAttachments = getTicketAttachmentsList(t);
+              const localAttachments = localMatch ? getTicketAttachmentsList(localMatch) : [];
+              const mergedAttachments = cloudAttachments.length > 0 ? cloudAttachments : localAttachments;
+
+              const resolvedNotes = (t.resolutionDetails && String(t.resolutionDetails).trim()) ||
+                (localMatch && localMatch.resolutionDetails ? String(localMatch.resolutionDetails).trim() : '');
+
               return {
                 ...t,
-                attachment: (t.attachmentName && t.attachmentName !== 'None') || resolvedDataUrl
-                  ? {
-                      name: t.attachmentName || 'Screenshot.jpg',
-                      type: isPdfFile ? 'application/pdf' : (resolvedDataUrl ? 'image/jpeg' : 'file'),
-                      sizeLabel: 'Cloud',
-                      dataUrl: resolvedDataUrl
-                    }
-                  : (t.attachment || null)
+                resolutionDetails: resolvedNotes,
+                attachments: mergedAttachments,
+                attachment: mergedAttachments[0] || null
               };
             });
             saveTickets(normalizedTats);
@@ -2546,10 +2687,6 @@
       return candidate;
     }
 
-    function refreshVcSeriesNumberDisplay() {
-      return getNextUniqueVcSeriesNumber();
-    }
-
     function getUsedTatsSeriesSet() {
       const used = new Set();
       getTickets().forEach((t) => {
@@ -2598,10 +2735,6 @@
       };
     }
 
-    function refreshTatsTicketNumberDisplay() {
-      return validateAndResolveUniqueTatsNumber(getNextUniqueTatsSeriesNumber());
-    }
-
     function isTatsTicketNumberDuplicate(ticketNumOrId) {
       const normalized = String(ticketNumOrId).trim().toUpperCase();
       const numPart = parseInt(normalized.replace(/\D/g, ''), 10);
@@ -2647,12 +2780,8 @@
       return getStarlinkRequests().some((s) => String(s.id).trim().toUpperCase() === normalized);
     }
 
-    function refreshStarlinkSeriesNumberDisplay() {
-      return getNextUniqueStarlinkSeriesNumber();
-    }
-
     // =========================================================================
-    // TATS TICKET SUBMISSION & ATTACHMENT COMPRESSION
+    // TATS TICKET SUBMISSION & MULTIPLE ATTACHMENTS COMPRESSION
     // =========================================================================
 
     function setupTatsDropZone() {
@@ -2662,8 +2791,9 @@
 
       dropZone.addEventListener('click', () => fileInput.click());
       fileInput.addEventListener('change', (e) => {
-        if (e.target.files && e.target.files[0]) {
-          processTatsAttachmentFile(e.target.files[0]);
+        if (e.target.files && e.target.files.length > 0) {
+          processTatsAttachmentFiles(e.target.files);
+          fileInput.value = '';
         }
       });
 
@@ -2677,99 +2807,169 @@
       dropZone.addEventListener('drop', (e) => {
         e.preventDefault();
         dropZone.classList.remove('border-teal-500', 'bg-teal-50/60');
-        if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) {
-          processTatsAttachmentFile(e.dataTransfer.files[0]);
+        if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+          processTatsAttachmentFiles(e.dataTransfer.files);
         }
       });
     }
 
-    function processTatsAttachmentFile(file) {
-      if (!file) {
-        clearTatsAttachment();
-        return;
-      }
-
-      if (file.size > 10 * 1024 * 1024) {
-        showToast('File Too Large', 'Please upload an image or PDF up to 10MB.', 'error');
-        return;
-      }
-
-      const isPdf = file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf');
-      const reader = new FileReader();
-
-      reader.onload = function(e) {
-        if (isPdf) {
-          currentAttachment = {
-            name: file.name,
-            type: 'application/pdf',
-            sizeLabel: `${Math.max(1, Math.round(file.size / 1024))} KB`,
-            dataUrl: e.target.result
-          };
-          document.getElementById('previewImage').classList.add('hidden');
-          document.getElementById('previewPdfIcon').classList.remove('hidden');
-          document.getElementById('previewFileName').textContent = currentAttachment.name;
-          document.getElementById('previewFileMeta').textContent = `PDF Document (${currentAttachment.sizeLabel})`;
-          document.getElementById('filePreviewCard').classList.remove('hidden');
-          document.getElementById('err-screenshot').classList.add('hidden');
+    function compressSingleAttachmentFile(file) {
+      return new Promise((resolve) => {
+        if (!file) {
+          resolve(null);
+          return;
+        }
+        if (file.size > 10 * 1024 * 1024) {
+          showToast('File Too Large', `${file.name} exceeds the 10MB limit and was skipped.`, 'error');
+          resolve(null);
           return;
         }
 
-        const img = new Image();
-        img.onload = function() {
-          const canvas = document.createElement('canvas');
-          let maxDim = 680;
-          let quality = 0.55;
-          let compressedDataUrl = '';
+        const isPdf = file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf');
+        const reader = new FileReader();
 
-          for (let attempt = 0; attempt < 4; attempt++) {
-            let width = img.width;
-            let height = img.height;
-            if (width > maxDim || height > maxDim) {
-              if (width >= height) {
-                height = Math.round((height * maxDim) / width);
-                width = maxDim;
-              } else {
-                width = Math.round((width * maxDim) / height);
-                height = maxDim;
-              }
-            }
-            canvas.width = width;
-            canvas.height = height;
-            const ctx = canvas.getContext('2d');
-            ctx.drawImage(img, 0, 0, width, height);
-            compressedDataUrl = canvas.toDataURL('image/jpeg', quality);
-            if (compressedDataUrl.length <= 45000) break;
-            maxDim = Math.round(maxDim * 0.72);
-            quality = Math.max(0.32, quality - 0.1);
+        reader.onload = function(e) {
+          if (isPdf) {
+            resolve({
+              name: file.name,
+              type: 'application/pdf',
+              sizeLabel: `${Math.max(1, Math.round(file.size / 1024))} KB`,
+              dataUrl: e.target.result
+            });
+            return;
           }
 
-          currentAttachment = {
-            name: file.name,
-            type: 'image/jpeg',
-            sizeLabel: `${Math.max(1, Math.round(compressedDataUrl.length / 1024))} KB`,
-            dataUrl: compressedDataUrl
-          };
+          const img = new Image();
+          img.onload = function() {
+            const canvas = document.createElement('canvas');
+            let maxDim = 680;
+            let quality = 0.55;
+            let compressedDataUrl = '';
 
-          const previewImg = document.getElementById('previewImage');
-          previewImg.src = compressedDataUrl;
-          previewImg.classList.remove('hidden');
-          document.getElementById('previewPdfIcon').classList.add('hidden');
-          document.getElementById('previewFileName').textContent = currentAttachment.name;
-          document.getElementById('previewFileMeta').textContent = `Compressed Image (${currentAttachment.sizeLabel})`;
-          document.getElementById('filePreviewCard').classList.remove('hidden');
-          document.getElementById('err-screenshot').classList.add('hidden');
+            for (let attempt = 0; attempt < 4; attempt++) {
+              let width = img.width;
+              let height = img.height;
+              if (width > maxDim || height > maxDim) {
+                if (width >= height) {
+                  height = Math.round((height * maxDim) / width);
+                  width = maxDim;
+                } else {
+                  width = Math.round((width * maxDim) / height);
+                  height = maxDim;
+                }
+              }
+              canvas.width = width;
+              canvas.height = height;
+              const ctx = canvas.getContext('2d');
+              ctx.drawImage(img, 0, 0, width, height);
+              compressedDataUrl = canvas.toDataURL('image/jpeg', quality);
+              if (compressedDataUrl.length <= 45000) break;
+              maxDim = Math.round(maxDim * 0.72);
+              quality = Math.max(0.32, quality - 0.1);
+            }
+
+            resolve({
+              name: file.name,
+              type: 'image/jpeg',
+              sizeLabel: `${Math.max(1, Math.round(compressedDataUrl.length / 1024))} KB`,
+              dataUrl: compressedDataUrl
+            });
+          };
+          img.onerror = function() {
+            resolve(null);
+          };
+          img.src = e.target.result;
         };
-        img.src = e.target.result;
-      };
-      reader.readAsDataURL(file);
+        reader.onerror = function() {
+          resolve(null);
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function processTatsAttachmentFiles(fileList) {
+      const filesArray = Array.from(fileList || []);
+      if (filesArray.length === 0) return;
+
+      const remainingSlots = MAX_TATS_ATTACHMENTS - currentAttachments.length;
+      if (remainingSlots <= 0) {
+        showToast('Maximum Attachments Reached', `You can attach up to ${MAX_TATS_ATTACHMENTS} files per ticket.`, 'warning');
+        return;
+      }
+
+      const filesToProcess = filesArray.slice(0, remainingSlots);
+      if (filesArray.length > remainingSlots) {
+        showToast('Limit Applied', `Only the first ${remainingSlots} file(s) were added (max ${MAX_TATS_ATTACHMENTS}).`, 'warning');
+      }
+
+      for (const file of filesToProcess) {
+        const processed = await compressSingleAttachmentFile(file);
+        if (processed) {
+          currentAttachments.push(processed);
+        }
+      }
+
+      renderAttachmentPreviewList();
+    }
+
+    function renderAttachmentPreviewList() {
+      const container = document.getElementById('filePreviewContainer');
+      const listEl = document.getElementById('filePreviewList');
+      const badgeEl = document.getElementById('attachmentCountBadge');
+      const errEl = document.getElementById('err-screenshot');
+
+      if (!container || !listEl) return;
+
+      if (currentAttachments.length === 0) {
+        container.classList.add('hidden');
+        listEl.innerHTML = '';
+        if (badgeEl) badgeEl.classList.add('hidden');
+        return;
+      }
+
+      if (errEl) errEl.classList.add('hidden');
+      container.classList.remove('hidden');
+      if (badgeEl) {
+        badgeEl.textContent = `${currentAttachments.length} ${currentAttachments.length === 1 ? 'file' : 'files'} attached`;
+        badgeEl.classList.remove('hidden');
+      }
+
+      listEl.innerHTML = currentAttachments.map((att, idx) => {
+        const isPdf = att.type === 'application/pdf';
+        return `
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 flex items-center justify-between gap-2.5">
+            <div class="flex items-center gap-2.5 min-w-0">
+              ${isPdf
+                ? `<div class="w-11 h-11 rounded-lg bg-rose-100 text-rose-600 flex items-center justify-center font-bold text-xs shrink-0">PDF</div>`
+                : `<img src="${att.dataUrl}" alt="${escapeHTML(att.name)}" class="w-11 h-11 rounded-lg object-cover border border-slate-200 shrink-0" />`
+              }
+              <div class="min-w-0">
+                <p class="text-xs font-bold text-slate-800 truncate" title="${escapeHTML(att.name)}">${escapeHTML(att.name)}</p>
+                <p class="text-[11px] text-slate-500">${isPdf ? 'PDF Document' : 'Compressed Image'} (${escapeHTML(att.sizeLabel)})</p>
+              </div>
+            </div>
+            <button
+              type="button"
+              onclick="removeTatsAttachmentAt(${idx})"
+              class="px-2.5 py-1 text-[11px] font-semibold text-rose-600 hover:bg-rose-50 rounded-lg border border-rose-200 transition-colors shrink-0"
+            >
+              Remove
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function removeTatsAttachmentAt(index) {
+      currentAttachments.splice(index, 1);
+      renderAttachmentPreviewList();
     }
 
     function clearTatsAttachment() {
-      currentAttachment = null;
+      currentAttachments = [];
       const input = document.getElementById('screenshotInput');
       if (input) input.value = '';
-      const card = document.getElementById('filePreviewCard');
-      if (card) card.classList.add('hidden');
+      renderAttachmentPreviewList();
     }
 
     function handleSolvedCheckbox(selected) {
@@ -2821,7 +3021,7 @@
       toggleErr('err-fullName', !fullName);
       toggleErr('err-provinceFacility', !provinceFacility);
       toggleErr('err-errorDescription', !errorDescription);
-      toggleErr('err-screenshot', !currentAttachment);
+      toggleErr('err-screenshot', currentAttachments.length === 0);
       toggleErr('err-solved', !solvedYesChecked && !solvedNoChecked);
 
       if (!isValid) {
@@ -2844,6 +3044,10 @@
         let ticketId = validated.ticketId;
 
         const solvedStatus = solvedYesChecked ? 'YES' : 'No';
+        const clonedAttachments = currentAttachments.map((a) => ({ ...a }));
+        const combinedAttachmentNames = clonedAttachments.length > 0
+          ? clonedAttachments.map((a) => a.name).join(', ')
+          : 'None';
 
         const newTicket = {
           id: ticketId,
@@ -2857,7 +3061,8 @@
           anydeskAddress,
           solved: solvedStatus,
           resolutionDetails: solvedStatus === 'YES' ? 'Resolved during initial troubleshooting.' : '',
-          attachment: currentAttachment ? { ...currentAttachment } : null
+          attachments: clonedAttachments,
+          attachment: clonedAttachments[0] || null
         };
 
         const tickets = getTickets();
@@ -2873,8 +3078,8 @@
 
         pushToSharedDatabase('create', 'TATS Tickets', {
           ...newTicket,
-          attachmentName: newTicket.attachment ? newTicket.attachment.name : 'None',
-          attachmentData: newTicket.attachment ? newTicket.attachment.dataUrl : ''
+          attachmentName: combinedAttachmentNames,
+          attachmentData: clonedAttachments.length > 0 ? JSON.stringify(clonedAttachments) : ''
         });
 
         lastSubmittedTicketId = newTicket.id;
@@ -2886,6 +3091,7 @@
           <p><span class="font-semibold text-slate-800">Reported By:</span> ${escapeHTML(fullName)}</p>
           <p><span class="font-semibold text-slate-800">Facility:</span> ${escapeHTML(provinceFacility)}</p>
           <p><span class="font-semibold text-slate-800">System:</span> ${escapeHTML(newTicket.infoSystem)}</p>
+          <p><span class="font-semibold text-slate-800">Attachments:</span> ${clonedAttachments.length} file(s)</p>
           <p><span class="font-semibold text-slate-800">Status:</span> <span class="font-semibold ${solvedStatus === 'YES' ? 'text-emerald-700' : 'text-amber-700'}">${solvedStatus === 'YES' ? 'Solved (YES)' : 'Unsolved (No)'}</span></p>
         `;
 
@@ -3178,7 +3384,7 @@
     }
 
     // =========================================================================
-    // MODALS, CLIENT TRACKER & STATUS ACTIONS (GUARDED BY ADMIN AUTH)
+    // MODALS, MULTI-ATTACHMENT LIGHTBOX, CLIENT TRACKER & STATUS ACTIONS
     // =========================================================================
 
     function closeConfirmationModal() {
@@ -3199,31 +3405,53 @@
       }
     }
 
-    function openImageModal(ticketId) {
-      const ticket = getTickets().find((t) => t.id === ticketId);
-      const dataUrl = ticket && (
-        (ticket.attachment && ticket.attachment.dataUrl) ||
-        ticket.attachmentData
-      );
-      if (!ticket || !dataUrl) {
-        showToast(
-          'Screenshot Not Synced to Sheet',
-          'Ensure your Google Sheet "TATS Tickets" tab has an "attachmentData" column header and re-deploy your Apps Script.',
-          'warning'
-        );
-        return;
-      }
+    function renderModalAttachmentAt(index) {
+      if (!modalCurrentTicket || modalAttachmentsList.length === 0) return;
+      modalAttachmentIndex = Math.max(0, Math.min(index, modalAttachmentsList.length - 1));
+      const att = modalAttachmentsList[modalAttachmentIndex];
+      const dataUrl = att.dataUrl || '';
+      const fileName = att.name || `Attachment ${modalAttachmentIndex + 1}`;
+      const isPdf = isAttachmentPdf(att);
 
-      const fileName = (ticket.attachment && ticket.attachment.name) || ticket.attachmentName || 'Attachment';
-      const isPdf = String(dataUrl).startsWith('data:application/pdf') ||
-        String(dataUrl).includes('/preview') ||
-        String(fileName).toLowerCase().endsWith('.pdf');
       const imgEl = document.getElementById('modalFullImage');
       const pdfEl = document.getElementById('modalFullPdf');
       const dlBtn = document.getElementById('modalDownloadAttachmentBtn');
+      const counterEl = document.getElementById('imageModalCounter');
+      const prevBtn = document.getElementById('imageModalPrevBtn');
+      const nextBtn = document.getElementById('imageModalNextBtn');
+      const tabsEl = document.getElementById('imageModalAttachmentTabs');
 
-      document.getElementById('imageModalTitle').textContent = `${ticket.id} — ${fileName}`;
-      document.getElementById('imageModalCaption').textContent = `${ticket.provinceFacility} (${ticket.fullName})`;
+      document.getElementById('imageModalTitle').textContent = `${modalCurrentTicket.id} — ${fileName}`;
+      document.getElementById('imageModalCaption').textContent = `${modalCurrentTicket.provinceFacility} (${modalCurrentTicket.fullName})`;
+
+      if (modalAttachmentsList.length > 1) {
+        if (counterEl) {
+          counterEl.textContent = `${modalAttachmentIndex + 1} / ${modalAttachmentsList.length}`;
+          counterEl.classList.remove('hidden');
+        }
+        if (prevBtn) prevBtn.classList.remove('hidden');
+        if (nextBtn) nextBtn.classList.remove('hidden');
+        if (tabsEl) {
+          tabsEl.classList.remove('hidden');
+          tabsEl.innerHTML = modalAttachmentsList.map((item, idx) => `
+            <button
+              type="button"
+              onclick="renderModalAttachmentAt(${idx})"
+              class="px-2.5 py-1 text-xs font-semibold rounded-lg border whitespace-nowrap transition-colors ${idx === modalAttachmentIndex ? 'bg-teal-600 text-white border-teal-600' : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'}"
+            >
+              ${idx + 1}. ${escapeHTML(item.name || `File ${idx + 1}`)}
+            </button>
+          `).join('');
+        }
+      } else {
+        if (counterEl) counterEl.classList.add('hidden');
+        if (prevBtn) prevBtn.classList.add('hidden');
+        if (nextBtn) nextBtn.classList.add('hidden');
+        if (tabsEl) {
+          tabsEl.classList.add('hidden');
+          tabsEl.innerHTML = '';
+        }
+      }
 
       if (isPdf) {
         imgEl.classList.add('hidden');
@@ -3238,13 +3466,41 @@
       }
 
       if (dlBtn) {
-        dlBtn.href = dataUrl;
-        dlBtn.target = '_blank';
-        dlBtn.rel = 'noopener noreferrer';
-        dlBtn.download = fileName;
-        dlBtn.classList.remove('hidden');
+        if (dataUrl) {
+          dlBtn.href = dataUrl;
+          dlBtn.target = '_blank';
+          dlBtn.rel = 'noopener noreferrer';
+          dlBtn.download = fileName;
+          dlBtn.classList.remove('hidden');
+        } else {
+          dlBtn.classList.add('hidden');
+        }
+      }
+    }
+
+    function navigateImageModal(delta) {
+      if (modalAttachmentsList.length <= 1) return;
+      const nextIdx = (modalAttachmentIndex + delta + modalAttachmentsList.length) % modalAttachmentsList.length;
+      renderModalAttachmentAt(nextIdx);
+    }
+
+    function openImageModal(ticketId, startIndex = 0) {
+      const ticket = getTickets().find((t) => t.id === ticketId);
+      const attachments = getTicketAttachmentsList(ticket);
+      const hasPreviewable = attachments.some((a) => Boolean(a.dataUrl));
+
+      if (!ticket || attachments.length === 0 || !hasPreviewable) {
+        showToast(
+          'Screenshot Not Synced to Sheet',
+          'Ensure your Google Sheet "TATS Tickets" tab has an "attachmentData" column header and re-deploy your Apps Script.',
+          'warning'
+        );
+        return;
       }
 
+      modalCurrentTicket = ticket;
+      modalAttachmentsList = attachments;
+      renderModalAttachmentAt(startIndex);
       document.getElementById('imageModal').classList.remove('hidden');
     }
 
@@ -3253,6 +3509,8 @@
       if (modal) modal.classList.add('hidden');
       const pdfEl = document.getElementById('modalFullPdf');
       if (pdfEl) pdfEl.src = '';
+      modalAttachmentsList = [];
+      modalCurrentTicket = null;
     }
 
     function openVcApproveModal(vcId) {
@@ -3436,9 +3694,8 @@
 
       matchedTats.forEach((t) => {
         const isSolved = String(t.solved).toUpperCase() === 'YES';
-        const dataUrl = (t.attachment && t.attachment.dataUrl) || t.attachmentData || '';
-        const fileNameLabel = (t.attachment && t.attachment.name) || (t.attachmentName && t.attachmentName !== 'None' ? t.attachmentName : '');
-        const hasAttachment = Boolean(dataUrl || fileNameLabel);
+        const attachments = getTicketAttachmentsList(t);
+        const hasAttachment = attachments.length > 0;
         const resolutionText = t.resolutionDetails ? String(t.resolutionDetails).trim() : '';
 
         cards.push(`
@@ -3449,10 +3706,10 @@
                 ${hasAttachment ? `
                   <button
                     type="button"
-                    onclick="openImageModal('${escapeHTML(t.id)}')"
+                    onclick="openImageModal('${escapeHTML(t.id)}', 0)"
                     class="inline-flex items-center gap-1.5 px-3 py-1 text-xs font-semibold rounded-lg bg-teal-50 hover:bg-teal-100 text-teal-700 border border-teal-200 transition-colors"
                   >
-                    View Attached File
+                    View Attached File${attachments.length > 1 ? `s (${attachments.length})` : ''}
                   </button>
                 ` : ''}
                 <span class="text-xs font-bold px-3 py-1 rounded-full ${isSolved ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">
@@ -3465,7 +3722,7 @@
             <p class="mt-3 text-xs text-slate-700 bg-slate-50 p-3 rounded-xl border border-slate-200/80"><span class="font-semibold text-slate-800">Issue Reported:</span> ${escapeHTML(t.errorDescription)}</p>
             ${resolutionText ? `
               <div class="mt-2.5 text-xs text-emerald-950 bg-emerald-50/80 p-3.5 rounded-xl border border-emerald-200">
-                <span class="block font-bold text-emerald-800 mb-1">Technical Assistance Resolution:</span>
+                <span class="block font-bold text-emerald-800 mb-1">Technical Assistance Resolution / Action Taken:</span>
                 <p class="whitespace-pre-line">${escapeHTML(resolutionText)}</p>
               </div>
             ` : ''}
@@ -3604,7 +3861,7 @@
       closeTatsResolveModal();
       renderTickets();
       renderDashboard();
-      showToast(`${ticketId} Resolved`, 'Resolution details saved and ticket marked as Solved (YES).', 'success');
+      showToast(`${ticketId} Resolved`, 'Action taken saved to Google Sheets and ticket marked Solved (YES).', 'success');
     }
 
     function toggleTicketSolvedStatus(ticketId) {
@@ -3644,10 +3901,12 @@
       const searchEl = document.getElementById('searchTatsTickets');
       const sysEl = document.getElementById('filterTatsSystem');
       const statusEl = document.getElementById('filterTatsStatus');
+      const sortEl = document.getElementById('sortTatsOrder');
 
       const query = searchEl ? searchEl.value.trim().toLowerCase() : '';
       const sysFilter = sysEl ? sysEl.value : 'ALL';
       const statusFilter = statusEl ? statusEl.value : 'ALL';
+      const sortOrder = sortEl ? sortEl.value : 'LATEST';
 
       const solvedCount = tickets.filter((t) => String(t.solved).toUpperCase() === 'YES').length;
       const unsolvedCount = tickets.length - solvedCount;
@@ -3656,14 +3915,14 @@
       document.getElementById('tats-stat-solved').textContent = String(solvedCount);
       document.getElementById('tats-stat-unsolved').textContent = String(unsolvedCount);
 
-      const filtered = tickets.filter((t) => {
+      const filtered = sortRecordsByDateOrder(tickets.filter((t) => {
         const isSolved = String(t.solved).toUpperCase() === 'YES';
         const normStatus = isSolved ? 'YES' : 'No';
         const matchesStatus = statusFilter === 'ALL' || normStatus === statusFilter;
         const matchesSys = sysFilter === 'ALL' || String(t.infoSystem).toLowerCase().includes(sysFilter.toLowerCase());
-        const haystack = [t.id, t.fullName, t.email, t.provinceFacility, t.infoSystem, t.errorDescription].join(' ').toLowerCase();
+        const haystack = [t.id, t.fullName, t.email, t.provinceFacility, t.infoSystem, t.errorDescription, t.resolutionDetails || ''].join(' ').toLowerCase();
         return matchesStatus && matchesSys && (!query || haystack.includes(query));
-      });
+      }), sortOrder);
 
       if (filtered.length === 0) {
         container.innerHTML = `
@@ -3677,13 +3936,12 @@
 
       container.innerHTML = filtered.map((t) => {
         const isSolved = String(t.solved).toUpperCase() === 'YES';
-        const dataUrl = (t.attachment && t.attachment.dataUrl) || t.attachmentData || '';
-        const fileNameLabel = (t.attachment && t.attachment.name) || (t.attachmentName && t.attachmentName !== 'None' ? t.attachmentName : '');
-        const hasAttachment = Boolean(dataUrl || fileNameLabel);
-        const isPdf = String(dataUrl).startsWith('data:application/pdf') ||
-          String(dataUrl).includes('/preview') ||
-          String(fileNameLabel).toLowerCase().endsWith('.pdf');
-        const isImagePreviewable = Boolean(dataUrl && !isPdf);
+        const attachments = getTicketAttachmentsList(t);
+        const hasAttachment = attachments.length > 0;
+        const hasPreviewable = attachments.some((a) => Boolean(a.dataUrl));
+        const fileNameLabel = attachments.length > 0
+          ? attachments.map((a) => a.name).join(', ')
+          : '';
         const resolutionText = t.resolutionDetails ? String(t.resolutionDetails).trim() : '';
 
         return `
@@ -3709,19 +3967,19 @@
               </div>
 
               <div class="flex flex-col sm:items-end gap-2 shrink-0">
-                ${fileNameLabel ? `<span class="text-[11px] text-slate-400">File: ${escapeHTML(fileNameLabel)}</span>` : ''}
+                ${fileNameLabel ? `<span class="text-[11px] text-slate-400 max-w-xs truncate" title="${escapeHTML(fileNameLabel)}">File${attachments.length > 1 ? 's' : ''}: ${escapeHTML(fileNameLabel)}</span>` : ''}
                 <div class="flex flex-wrap items-center gap-2">
                   ${hasAttachment ? `
                     <button
                       type="button"
-                      onclick="openImageModal('${escapeHTML(t.id)}')"
-                      class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-xl ${dataUrl ? 'bg-teal-50 hover:bg-teal-100 text-teal-700 border-teal-200' : 'bg-slate-100 hover:bg-slate-200 text-slate-600 border-slate-300'} border transition-colors"
+                      onclick="openImageModal('${escapeHTML(t.id)}', 0)"
+                      class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-xl ${hasPreviewable ? 'bg-teal-50 hover:bg-teal-100 text-teal-700 border-teal-200' : 'bg-slate-100 hover:bg-slate-200 text-slate-600 border-slate-300'} border transition-colors"
                     >
                       <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
                         <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
                       </svg>
-                      ${isPdf ? 'View PDF' : (dataUrl ? 'View Image' : 'View Attachment')}
+                      ${attachments.length > 1 ? `View Attachments (${attachments.length})` : (isAttachmentPdf(attachments[0]) ? 'View PDF' : (hasPreviewable ? 'View Image' : 'View Attachment'))}
                     </button>
                   ` : ''}
                   ${isSolved ? `
@@ -3730,7 +3988,7 @@
                       onclick="openTatsResolveModal('${escapeHTML(t.id)}')"
                       class="px-3 py-1.5 text-xs font-semibold rounded-xl border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 transition-colors"
                     >
-                      Edit Resolution
+                      ${resolutionText ? 'Edit Action Taken' : 'Add Action Taken'}
                     </button>
                   ` : ''}
                   <button
@@ -3746,26 +4004,37 @@
 
             <div class="mt-3.5 bg-slate-50 border border-slate-200/80 rounded-xl p-3.5 text-xs text-slate-700 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div class="whitespace-pre-line flex-1">${escapeHTML(t.errorDescription)}</div>
-              ${isImagePreviewable ? `
-                <button
-                  type="button"
-                  onclick="openImageModal('${escapeHTML(t.id)}')"
-                  title="Click to enlarge attached screenshot"
-                  class="group relative w-24 h-16 rounded-lg overflow-hidden border border-slate-300 bg-slate-900 shrink-0 self-start sm:self-center shadow-xs hover:ring-2 hover:ring-teal-500 transition-all"
-                >
-                  <img src="${dataUrl}" alt="${escapeHTML(fileNameLabel || 'Screenshot')}" class="w-full h-full object-cover group-hover:opacity-85 transition-opacity" />
-                  <span class="absolute bottom-0 inset-x-0 bg-slate-950/75 text-white text-[9px] font-semibold py-0.5 text-center">Enlarge</span>
-                </button>
-              ` : (isPdf && dataUrl ? `
-                <button
-                  type="button"
-                  onclick="openImageModal('${escapeHTML(t.id)}')"
-                  class="inline-flex items-center gap-2 px-3 py-2 rounded-lg border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold shrink-0 self-start sm:self-center transition-colors"
-                >
-                  <span>PDF</span>
-                  <span class="underline">Open File</span>
-                </button>
-              ` : '')}
+              ${hasPreviewable ? `
+                <div class="flex flex-wrap items-center gap-2 shrink-0 self-start sm:self-center">
+                  ${attachments.map((att, idx) => {
+                    if (!att.dataUrl) return '';
+                    const isPdfItem = isAttachmentPdf(att);
+                    if (isPdfItem) {
+                      return `
+                        <button
+                          type="button"
+                          onclick="openImageModal('${escapeHTML(t.id)}', ${idx})"
+                          title="${escapeHTML(att.name)}"
+                          class="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-lg border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold transition-colors"
+                        >
+                          <span>PDF #${idx + 1}</span>
+                        </button>
+                      `;
+                    }
+                    return `
+                      <button
+                        type="button"
+                        onclick="openImageModal('${escapeHTML(t.id)}', ${idx})"
+                        title="Click to enlarge ${escapeHTML(att.name)}"
+                        class="group relative w-20 h-14 rounded-lg overflow-hidden border border-slate-300 bg-slate-900 shrink-0 shadow-xs hover:ring-2 hover:ring-teal-500 transition-all"
+                      >
+                        <img src="${att.dataUrl}" alt="${escapeHTML(att.name)}" class="w-full h-full object-cover group-hover:opacity-85 transition-opacity" />
+                        <span class="absolute bottom-0 inset-x-0 bg-slate-950/75 text-white text-[9px] font-semibold py-0.5 text-center">#${idx + 1}</span>
+                      </button>
+                    `;
+                  }).join('')}
+                </div>
+              ` : ''}
             </div>
 
             ${resolutionText ? `
@@ -3786,9 +4055,11 @@
       const vcList = getVcRequests();
       const searchEl = document.getElementById('searchVcRequests');
       const statusEl = document.getElementById('filterVcStatus');
+      const sortEl = document.getElementById('sortVcOrder');
 
       const query = searchEl ? searchEl.value.trim().toLowerCase() : '';
       const statusFilter = statusEl ? statusEl.value : 'ALL';
+      const sortOrder = sortEl ? sortEl.value : 'LATEST';
 
       const pendingCount = vcList.filter((v) => v.status === 'Pending').length;
       const scheduledCount = vcList.filter((v) => v.status !== 'Pending').length;
@@ -3797,7 +4068,7 @@
       document.getElementById('vc-stat-pending').textContent = String(pendingCount);
       document.getElementById('vc-stat-scheduled').textContent = String(scheduledCount);
 
-      const filtered = vcList.filter((v) => {
+      const filtered = sortRecordsByDateOrder(vcList.filter((v) => {
         const matchesStatus = statusFilter === 'ALL' || v.status === statusFilter;
         const haystack = [
           v.id,
@@ -3810,7 +4081,7 @@
           v.officeEmail
         ].join(' ').toLowerCase();
         return matchesStatus && (!query || haystack.includes(query));
-      });
+      }), sortOrder);
 
       if (filtered.length === 0) {
         container.innerHTML = `
@@ -3920,9 +4191,11 @@
       const slList = getStarlinkRequests();
       const searchEl = document.getElementById('searchStarlinkRequests');
       const statusEl = document.getElementById('filterStarlinkStatus');
+      const sortEl = document.getElementById('sortStarlinkOrder');
 
       const query = searchEl ? searchEl.value.trim().toLowerCase() : '';
       const statusFilter = statusEl ? statusEl.value : 'ALL';
+      const sortOrder = sortEl ? sortEl.value : 'LATEST';
 
       const returnedCount = slList.filter((s) => s.status === 'Returned').length;
       const activeCount = slList.length - returnedCount;
@@ -3931,11 +4204,11 @@
       document.getElementById('sl-stat-active').textContent = String(activeCount);
       document.getElementById('sl-stat-returned').textContent = String(returnedCount);
 
-      const filtered = slList.filter((s) => {
+      const filtered = sortRecordsByDateOrder(slList.filter((s) => {
         const matchesStatus = statusFilter === 'ALL' || s.status === statusFilter;
         const haystack = [s.id, s.borrowerName, s.email, s.programUnit, s.activityTitle, s.activityLocation].join(' ').toLowerCase();
         return matchesStatus && (!query || haystack.includes(query));
-      });
+      }), sortOrder);
 
       if (filtered.length === 0) {
         container.innerHTML = `
@@ -4034,7 +4307,6 @@
       document.getElementById('status-box-yes').textContent = String(solvedTickets);
       document.getElementById('status-box-no').textContent = String(openTickets);
 
-      // System counts
       const ihomisCount = tickets.filter((t) => String(t.infoSystem).toLowerCase().includes('ihomis')).length;
       const iclinicCount = tickets.filter((t) => String(t.infoSystem).toLowerCase().includes('iclinic')).length;
       const ihomisPct = totalTickets > 0 ? Math.round((ihomisCount / totalTickets) * 100) : 0;
@@ -4043,9 +4315,11 @@
       document.getElementById('legend-ihomis-count').textContent = `${ihomisCount} (${ihomisPct}%)`;
       document.getElementById('legend-iclinic-count').textContent = `${iclinicCount} (${iclinicPct}%)`;
 
-      // Unresolved priority queue table
       const queueBody = document.getElementById('dash-priority-queue-body');
-      const unresolvedList = tickets.filter((t) => String(t.solved).toUpperCase() !== 'YES');
+      const unresolvedList = sortRecordsByDateOrder(
+        tickets.filter((t) => String(t.solved).toUpperCase() !== 'YES'),
+        'LATEST'
+      );
       document.getElementById('queue-count-pill').textContent = `${unresolvedList.length} Pending`;
 
       if (queueBody) {
@@ -4078,10 +4352,8 @@
         }
       }
 
-      // Render Chart.js visuals safely
       if (typeof Chart === 'undefined') return;
 
-      // 1. Trend Chart
       const dateMap = {};
       tickets.forEach((t) => {
         const dKey = formatDisplayDate(t.submittedAt);
@@ -4123,7 +4395,6 @@
         });
       }
 
-      // 2. Systems Doughnut
       if (dashboardCharts.systems) dashboardCharts.systems.destroy();
       const sysCtx = document.getElementById('chartSystems');
       if (sysCtx) {
@@ -4141,7 +4412,6 @@
         });
       }
 
-      // 3. Top Facilities Bar
       const facCounts = {};
       tickets.forEach((t) => {
         const name = t.provinceFacility || 'Unknown';
@@ -4172,7 +4442,6 @@
         });
       }
 
-      // 4. Status Pie
       if (dashboardCharts.status) dashboardCharts.status.destroy();
       const statusCtx = document.getElementById('chartStatus');
       if (statusCtx) {
@@ -4203,22 +4472,25 @@
 
       const wb = XLSX.utils.book_new();
 
-      const tatsRows = getTickets().map((t) => ({
-        'Ticket ID': t.id,
-        'Submitted At': formatTimestamp(t.submittedAt),
-        'Full Name': t.fullName,
-        'Email': t.email,
-        'Province / Facility': t.provinceFacility,
-        'Concerned System': t.infoSystem,
-        'Error Description': t.errorDescription,
-        'AnyDesk ID': t.anydeskAddress,
-        'Solved?': t.solved,
-        'Resolution Details': t.resolutionDetails || '',
-        'Attachment': (t.attachment && t.attachment.name) || t.attachmentName || 'None'
-      }));
+      const tatsRows = sortRecordsByDateOrder(getTickets(), 'LATEST').map((t) => {
+        const atts = getTicketAttachmentsList(t);
+        return {
+          'Ticket ID': t.id,
+          'Submitted At': formatTimestamp(t.submittedAt),
+          'Full Name': t.fullName,
+          'Email': t.email,
+          'Province / Facility': t.provinceFacility,
+          'Concerned System': t.infoSystem,
+          'Error Description': t.errorDescription,
+          'AnyDesk ID': t.anydeskAddress,
+          'Solved?': t.solved,
+          'Resolution / Action Taken': t.resolutionDetails || '',
+          'Attachments': atts.length > 0 ? atts.map((a) => a.name).join(', ') : 'None'
+        };
+      });
       XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(tatsRows), 'TATS Tickets');
 
-      const vcRows = getVcRequests().map((v) => ({
+      const vcRows = sortRecordsByDateOrder(getVcRequests(), 'LATEST').map((v) => ({
         'Request ID': v.id,
         'Series Number': v.seriesNumber,
         'Submitted At': formatTimestamp(v.submittedAt),
@@ -4237,7 +4509,7 @@
       }));
       XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(vcRows), 'Video Conference');
 
-      const slRows = getStarlinkRequests().map((s) => ({
+      const slRows = sortRecordsByDateOrder(getStarlinkRequests(), 'LATEST').map((s) => ({
         'Reference ID': s.id,
         'Submitted At': formatTimestamp(s.submittedAt),
         'Borrower Name': s.borrowerName,
