@@ -322,16 +322,6 @@
           <div class="flex flex-wrap items-center gap-2.5">
             <button
               type="button"
-              onclick="openAppsScriptSetupModal()"
-              class="inline-flex items-center gap-2 px-4 py-2.5 text-xs sm:text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-300 rounded-xl shadow-xs transition-colors"
-            >
-              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-slate-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
-              </svg>
-              Apps Script Setup
-            </button>
-            <button
-              type="button"
               id="btn-sync-shared-db"
               onclick="syncFromSharedDatabase(true)"
               class="inline-flex items-center gap-2 px-4 py-2.5 text-xs sm:text-sm font-semibold text-teal-800 bg-teal-50 hover:bg-teal-100 border border-teal-300 rounded-xl shadow-xs transition-colors"
@@ -579,251 +569,1370 @@
     </section>
 
     <!-- ===================================================================== -->
-  <!-- GOOGLE APPS SCRIPT (Code.gs) SETUP MODAL                              -->
-  <!-- ===================================================================== -->
-  <div id="appsScriptSetupModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/75 backdrop-blur-xs" onclick="closeAppsScriptSetupModal()">
-    <div class="bg-white rounded-2xl max-w-3xl w-full max-h-[88vh] flex flex-col overflow-hidden shadow-2xl border border-slate-200 animate-fade-up" onclick="event.stopPropagation()">
-      <div class="flex items-center justify-between px-6 py-4 border-b border-slate-200 bg-slate-50">
-        <div>
-          <h3 class="text-base sm:text-lg font-bold text-slate-900">Google Apps Script Backend (<span class="font-mono text-teal-700">Code.gs</span>)</h3>
-          <p class="text-xs text-slate-500 mt-0.5">Copy and paste this script into your Google Sheet's Apps Script editor and deploy as a Web App.</p>
+    <!-- VIEW 1: TATS FORM SUBMISSION (CLIENT & ADMIN)                         -->
+    <!-- ===================================================================== -->
+    <section id="view-submit" class="hidden max-w-3xl mx-auto space-y-6 animate-fade-up">
+
+      <!-- Form Banner Card -->
+      <div class="bg-white rounded-2xl shadow-sm border border-stone-200 overflow-hidden">
+        <div class="h-2.5 bg-gradient-to-r from-emerald-700 via-emerald-500 to-amber-500"></div>
+        <div class="p-6 sm:p-8">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="text-2xl font-bold text-stone-900">Technical Assistance Ticketing Submission (TATS)</h2>
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-medium text-emerald-800 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-lg">
+                Ticket ID assigned upon submission
+              </span>
+              <span class="text-xs font-medium text-rose-600 bg-rose-50 border border-rose-200 px-2.5 py-1 rounded-lg">
+                * Indicates required question
+              </span>
+            </div>
+          </div>
+          <p class="text-sm text-slate-500 mt-2">
+            Submit technical support requests for DOH Health Information Systems (iHOMIS, HBSYS, IHOMIS+, and iClinicSys).
+          </p>
         </div>
-        <button type="button" onclick="closeAppsScriptSetupModal()" class="p-1.5 text-slate-400 hover:text-slate-700 rounded-lg">
+      </div>
+
+      <!-- TATS 8-Question Form -->
+      <form id="tatsForm" onsubmit="handleTatsFormSubmit(event)" novalidate class="space-y-5">
+
+        <!-- 1. Email * -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 transition-all focus-within:border-teal-500 focus-within:ring-2 focus-within:ring-teal-500/10">
+          <label for="email" class="block text-base font-semibold text-slate-900">
+            1. Email <span class="text-rose-600">*</span>
+          </label>
+          <p class="text-xs text-slate-500 mt-0.5 mb-3">Active email address for ticket confirmation and updates.</p>
+          <input
+            type="email"
+            id="email"
+            name="email"
+            required
+            placeholder="your.email@doh.gov.ph"
+            class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-500/20"
+          />
+          <p id="err-email" class="hidden text-xs font-medium text-rose-600 mt-2">Please enter a valid email address.</p>
+        </div>
+
+        <!-- 2. Full Name * -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 transition-all focus-within:border-teal-500 focus-within:ring-2 focus-within:ring-teal-500/10">
+          <label for="fullName" class="block text-base font-semibold text-slate-900">
+            2. Full Name (First Name, Middle Initial, Last Name) <span class="text-rose-600">*</span>
+          </label>
+          <p class="text-xs text-slate-500 mt-0.5 mb-3">Complete name of the reporting personnel.</p>
+          <input
+            type="text"
+            id="fullName"
+            name="fullName"
+            required
+            placeholder="e.g., Juan A. Dela Cruz"
+            class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-500/20"
+          />
+          <p id="err-fullName" class="hidden text-xs font-medium text-rose-600 mt-2">Full Name is required.</p>
+        </div>
+
+        <!-- 3. Province / Facility * -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 transition-all focus-within:border-teal-500 focus-within:ring-2 focus-within:ring-teal-500/10">
+          <label for="provinceFacility" class="block text-base font-semibold text-slate-900">
+            3. Province / Name of Health Facility <span class="text-rose-600">*</span>
+          </label>
+          <p class="text-xs text-slate-500 mt-0.5 mb-3">Specify Province and Hospital / RHU / Health Center name.</p>
+          <input
+            type="text"
+            id="provinceFacility"
+            name="provinceFacility"
+            required
+            placeholder="e.g., Marinduque - Boac Rural Health Unit"
+            class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-500/20"
+          />
+          <p id="err-provinceFacility" class="hidden text-xs font-medium text-rose-600 mt-2">Province / Health Facility is required.</p>
+        </div>
+
+        <!-- 4. Concerned Information System * -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+          <label class="block text-base font-semibold text-slate-900">
+            4. Concerned Information System <span class="text-rose-600">*</span>
+          </label>
+          <p class="text-xs text-slate-500 mt-0.5 mb-3">Select the DOH Health Information System experiencing the issue.</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <label class="flex items-center gap-3 p-3.5 rounded-xl border border-slate-200 hover:border-teal-500 hover:bg-teal-50/40 cursor-pointer transition-colors">
+              <input type="radio" name="infoSystem" value="iHOMIS, HBSYS, IHOMIS+" checked class="h-4 w-4 text-teal-600 focus:ring-teal-500" />
+              <span class="text-sm font-medium text-slate-800">iHOMIS, HBSYS, IHOMIS+</span>
+            </label>
+            <label class="flex items-center gap-3 p-3.5 rounded-xl border border-slate-200 hover:border-teal-500 hover:bg-teal-50/40 cursor-pointer transition-colors">
+              <input type="radio" name="infoSystem" value="iClinicSys" class="h-4 w-4 text-teal-600 focus:ring-teal-500" />
+              <span class="text-sm font-medium text-slate-800">iClinicSys</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- 5. Error / Problem Encountered * -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 transition-all focus-within:border-teal-500 focus-within:ring-2 focus-within:ring-teal-500/10">
+          <label for="errorDescription" class="block text-base font-semibold text-slate-900">
+            5. Detailed Description of Error / Problem Encountered <span class="text-rose-600">*</span>
+          </label>
+          <p class="text-xs text-slate-500 mt-0.5 mb-3">Describe the exact error message, affected module, and steps to reproduce.</p>
+          <textarea
+            id="errorDescription"
+            name="errorDescription"
+            rows="4"
+            required
+            placeholder="Describe the system error or technical assistance needed..."
+            class="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm text-slate-900 placeholder-slate-400 focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-500/20"
+          ></textarea>
+          <p id="err-errorDescription" class="hidden text-xs font-medium text-rose-600 mt-2">Please provide a description of the error encountered.</p>
+        </div>
+
+        <!-- 6. Screenshots / Attachments (Supports Multiple Files) * -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <label class="block text-base font-semibold text-slate-900">
+              6. Upload Screenshot(s) of Error / Supporting Documents <span class="text-rose-600">*</span>
+            </label>
+            <span id="attachmentCountBadge" class="hidden text-xs font-bold text-teal-800 bg-teal-50 border border-teal-200 px-2.5 py-0.5 rounded-full">
+              0 files attached
+            </span>
+          </div>
+          <p class="text-xs text-slate-500 mt-0.5 mb-3">Drag &amp; drop or click to upload one or multiple screenshots (JPG, PNG) or PDFs (up to 6 files, max 10MB each).</p>
+
+          <div
+            id="dropZone"
+            class="border-2 border-dashed border-slate-300 hover:border-teal-500 rounded-2xl p-6 text-center cursor-pointer transition-colors bg-slate-50/70"
+          >
+            <input type="file" id="screenshotInput" accept="image/*,.pdf" multiple class="hidden" />
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-9 h-9 text-teal-600 mx-auto mb-2" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+            </svg>
+            <p class="text-sm font-semibold text-slate-800">Click to select files or drag and drop multiple files here</p>
+            <p class="text-xs text-slate-400 mt-1">Supports multiple PNG, JPG, JPEG, or PDF attachments</p>
+          </div>
+
+          <!-- Multiple Attachments Preview List -->
+          <div id="filePreviewContainer" class="hidden mt-4 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-slate-600">Attached Files:</span>
+              <div class="flex items-center gap-3">
+                <button
+                  type="button"
+                  onclick="document.getElementById('screenshotInput').click()"
+                  class="text-xs font-semibold text-teal-700 hover:text-teal-800 hover:underline"
+                >
+                  + Add More Files
+                </button>
+                <button
+                  type="button"
+                  onclick="clearTatsAttachment()"
+                  class="text-xs font-semibold text-rose-600 hover:text-rose-700 hover:underline"
+                >
+                  Remove All
+                </button>
+              </div>
+            </div>
+            <div id="filePreviewList" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+          </div>
+          <p id="err-screenshot" class="hidden text-xs font-medium text-rose-600 mt-2">Please attach at least one screenshot or PDF of the issue.</p>
+        </div>
+
+        <!-- 7. AnyDesk Address -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 transition-all focus-within:border-teal-500 focus-within:ring-2 focus-within:ring-teal-500/10">
+          <div class="flex items-center justify-between">
+            <label for="anydeskAddress" class="block text-base font-semibold text-slate-900">
+              7. AnyDesk Address / Remote ID
+            </label>
+            <span class="text-xs font-medium text-slate-400 bg-slate-100 px-2 py-0.5 rounded-md">Optional</span>
+          </div>
+          <p class="text-xs text-slate-500 mt-0.5 mb-3">Provide your 9- or 10-digit AnyDesk ID if remote troubleshooting is needed.</p>
+          <input
+            type="text"
+            id="anydeskAddress"
+            name="anydeskAddress"
+            placeholder="e.g., 123 456 789"
+            class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm font-mono text-slate-900 placeholder-slate-400 focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-500/20"
+          />
+        </div>
+
+        <!-- 8. Was the issue solved during initial troubleshooting? * -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+          <label class="block text-base font-semibold text-slate-900">
+            8. Was the issue resolved during initial troubleshooting? <span class="text-rose-600">*</span>
+          </label>
+          <p class="text-xs text-slate-500 mt-0.5 mb-3">Select "No" if you still require Technical Assistance intervention.</p>
+          <div class="flex flex-wrap gap-4">
+            <label class="flex items-center gap-2.5 px-4 py-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer">
+              <input
+                type="checkbox"
+                id="solvedNo"
+                checked
+                onchange="handleSolvedCheckbox('No')"
+                class="h-4 w-4 rounded text-amber-600 focus:ring-amber-500"
+              />
+              <span class="text-sm font-semibold text-slate-800">No (Needs TA Support)</span>
+            </label>
+            <label class="flex items-center gap-2.5 px-4 py-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer">
+              <input
+                type="checkbox"
+                id="solvedYes"
+                onchange="handleSolvedCheckbox('YES')"
+                class="h-4 w-4 rounded text-emerald-600 focus:ring-emerald-500"
+              />
+              <span class="text-sm font-semibold text-slate-800">YES (Resolved / For Documentation)</span>
+            </label>
+          </div>
+          <p id="err-solved" class="hidden text-xs font-medium text-rose-600 mt-2">Please select either YES or No.</p>
+        </div>
+
+        <!-- Form Action Buttons -->
+        <div class="flex flex-col-reverse sm:flex-row items-center justify-between gap-3 pt-2 pb-6">
+          <button
+            type="button"
+            onclick="resetTatsForm()"
+            class="w-full sm:w-auto px-5 py-3 text-sm font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-200/70 rounded-xl transition-colors"
+          >
+            Clear Form
+          </button>
+          <button
+            type="submit"
+            class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-3.5 text-sm font-semibold text-white bg-emerald-700 hover:bg-emerald-800 active:bg-emerald-900 rounded-xl shadow-md hover:shadow-lg transition-all focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:ring-offset-2"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
+            </svg>
+            Submit TATS Ticket
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- VIEW 2: VIDEO CONFERENCE REQUEST FORM (CLIENT & ADMIN)                -->
+    <!-- ===================================================================== -->
+    <section id="view-vc-request" class="hidden max-w-3xl mx-auto space-y-6 animate-fade-up">
+      <div class="bg-white rounded-2xl shadow-sm border border-stone-200 overflow-hidden">
+        <div class="h-2.5 bg-gradient-to-r from-amber-600 via-amber-500 to-emerald-800"></div>
+        <div class="p-6 sm:p-8 border-b border-stone-100">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+            <h2 class="text-2xl font-bold text-slate-900">Video Conference Meeting Request Form</h2>
+            <span class="text-xs font-medium text-rose-600 bg-rose-50 border border-rose-200 px-2.5 py-1 rounded-lg">
+              * Indicates required question
+            </span>
+          </div>
+          <p class="text-sm text-slate-500">
+            Reserve an official DOH virtual meeting room. Your unique Series Number is assigned upon submission.
+          </p>
+        </div>
+
+        <form id="vcRequestForm" onsubmit="handleVcRequestSubmit(event)" novalidate class="p-6 sm:p-8 space-y-5">
+          <!-- Series Number Notice -->
+          <div class="bg-slate-100/90 border border-slate-200 rounded-xl px-4 py-3 flex items-center justify-between">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="block text-[11px] font-medium text-slate-500">Series Number</span>
+                <span class="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-blue-700 bg-blue-100 px-1.5 py-0.5 rounded">
+                  Auto-Generated on Submit
+                </span>
+              </div>
+              <span class="block text-sm font-semibold text-slate-700 mt-0.5">Assigned automatically upon submission</span>
+            </div>
+            <span class="text-xs font-mono text-slate-400">Unique ID</span>
+          </div>
+
+          <!-- Requester Full Name & Email -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="vcRequesterName" class="block text-sm font-semibold text-slate-900 mb-1.5">
+                Requester Full Name <span class="text-rose-600">*</span>
+              </label>
+              <input
+                type="text"
+                id="vcRequesterName"
+                required
+                placeholder="e.g., Juan A. Dela Cruz"
+                class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm text-slate-900 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+              />
+              <p id="err-vcRequesterName" class="hidden text-xs font-medium text-rose-600 mt-1.5">Requester full name is required.</p>
+            </div>
+            <div>
+              <label for="vcRequesterEmail" class="block text-sm font-semibold text-slate-900 mb-1.5">
+                Requester Email Address <span class="text-rose-600">*</span>
+              </label>
+              <input
+                type="email"
+                id="vcRequesterEmail"
+                required
+                placeholder="your.email@doh.gov.ph"
+                class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm text-slate-900 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+              />
+              <p id="err-vcRequesterEmail" class="hidden text-xs font-medium text-rose-600 mt-1.5">Valid requester email is required.</p>
+            </div>
+          </div>
+
+          <!-- Title of Meeting -->
+          <div>
+            <label for="vcTitle" class="block text-sm font-semibold text-slate-900 mb-1.5">
+              Title of Meeting / Activity <span class="text-rose-600">*</span>
+            </label>
+            <input
+              type="text"
+              id="vcTitle"
+              required
+              placeholder="e.g., Regional Health Information Systems Consultative Meeting"
+              class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm text-slate-900 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+            />
+            <p id="err-vcTitle" class="hidden text-xs font-medium text-rose-600 mt-1.5">Meeting title is required.</p>
+          </div>
+
+          <!-- Date, Time & Length -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div>
+              <label for="vcDate" class="block text-sm font-semibold text-slate-900 mb-1.5">
+                Date of Meeting <span class="text-rose-600">*</span>
+              </label>
+              <input
+                type="date"
+                id="vcDate"
+                required
+                class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm text-slate-900 focus:border-blue-600 focus:outline-none"
+              />
+              <p id="err-vcDate" class="hidden text-xs font-medium text-rose-600 mt-1.5">Date is required.</p>
+            </div>
+            <div>
+              <label for="vcTime" class="block text-sm font-semibold text-slate-900 mb-1.5">
+                Start Time <span class="text-rose-600">*</span>
+              </label>
+              <input
+                type="time"
+                id="vcTime"
+                required
+                class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm text-slate-900 focus:border-blue-600 focus:outline-none"
+              />
+              <p id="err-vcTime" class="hidden text-xs font-medium text-rose-600 mt-1.5">Start time is required.</p>
+            </div>
+            <div>
+              <label for="vcLength" class="block text-sm font-semibold text-slate-900 mb-1.5">
+                Duration (Hours) <span class="text-rose-600">*</span>
+              </label>
+              <input
+                type="number"
+                id="vcLength"
+                min="0.5"
+                max="24"
+                step="0.5"
+                value="2"
+                required
+                class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm text-slate-900 focus:border-blue-600 focus:outline-none"
+              />
+              <p id="err-vcLength" class="hidden text-xs font-medium text-rose-600 mt-1.5">Enter valid hours.</p>
+            </div>
+          </div>
+
+          <!-- Division / Program / Unit -->
+          <div>
+            <label for="vcDivision" class="block text-sm font-semibold text-slate-900 mb-1.5">
+              Division / Program / Unit <span class="text-rose-600">*</span>
+            </label>
+            <select
+              id="vcDivision"
+              required
+              class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm text-slate-900 bg-white focus:border-blue-600 focus:outline-none"
+            >
+              <option value="">Choose Division / Program / Unit...</option>
+              <option value="Management Support Division (MSD)">Management Support Division (MSD)</option>
+              <option value="Local Health Support Division (LHSD)">Local Health Support Division (LHSD)</option>
+              <option value="Regulation, Licensing and Enforcement Division (RLED)">Regulation, Licensing and Enforcement Division (RLED)</option>
+              <option value="Information and Communications Technology Unit (ICTU)">Information and Communications Technology Unit (ICTU)</option>
+              <option value="Center for Regional Epidemiology &amp; Technology Enhancement (CRE@TE) / RESU">Center for Regional Epidemiology &amp; Technology Enhancement (CRE@TE) / RESU</option>
+              <option value="Universal Health Care (UHC)">Universal Health Care (UHC)</option>
+              <option value="Health Emergency Management Services (HEMS)">Health Emergency Management Services (HEMS)</option>
+              <option value="Health Education and Promotion Unit (HEPU)">Health Education and Promotion Unit (HEPU)</option>
+              <option value="Family Health Care (FHC)">Family Health Care (FHC)</option>
+              <option value="Infectious Diseases Cluster (IDC)">Infectious Diseases Cluster (IDC)</option>
+              <option value="Integrated Non-Communicable Disease Program Cluster (INCDPC)">Integrated Non-Communicable Disease Program Cluster (INCDPC)</option>
+              <option value="Human Resources for Health (HRH)">Human Resources for Health (HRH)</option>
+              <option value="Provincial DOH Office (PDOHO)">Provincial DOH Office (PDOHO)</option>
+            </select>
+            <p id="err-vcDivision" class="hidden text-xs font-medium text-rose-600 mt-1.5">Please select your Division / Unit.</p>
+          </div>
+
+          <!-- Host & Co-Host and Office Email -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="vcHostCoHost" class="block text-sm font-semibold text-slate-900 mb-1.5">
+                Host and Co-Host Name(s) <span class="text-rose-600">*</span>
+              </label>
+              <input
+                type="text"
+                id="vcHostCoHost"
+                required
+                placeholder="e.g., Juan Dela Cruz / Maria Santos"
+                class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm text-slate-900 focus:border-blue-600 focus:outline-none"
+              />
+              <p id="err-vcHostCoHost" class="hidden text-xs font-medium text-rose-600 mt-1.5">Host / Co-Host is required.</p>
+            </div>
+            <div>
+              <label for="vcOfficeEmail" class="block text-sm font-semibold text-slate-900 mb-1.5">
+                Office Email Address <span class="text-rose-600">*</span>
+              </label>
+              <input
+                type="email"
+                id="vcOfficeEmail"
+                required
+                placeholder="unit.email@doh.gov.ph"
+                class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm text-slate-900 focus:border-blue-600 focus:outline-none"
+              />
+              <p id="err-vcOfficeEmail" class="hidden text-xs font-medium text-rose-600 mt-1.5">Valid email address is required.</p>
+            </div>
+          </div>
+
+          <!-- Expected Participants -->
+          <div>
+            <label for="vcParticipants" class="block text-sm font-semibold text-slate-900 mb-1.5">
+              Target Participants &amp; Estimated Count <span class="text-rose-600">*</span>
+            </label>
+            <input
+              type="text"
+              id="vcParticipants"
+              required
+              placeholder="e.g., Provincial IT Officers &amp; Hospital Chiefs (~85 participants)"
+              class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm text-slate-900 focus:border-blue-600 focus:outline-none"
+            />
+            <p id="err-vcParticipants" class="hidden text-xs font-medium text-rose-600 mt-1.5">Participants info is required.</p>
+          </div>
+
+          <!-- Meeting Lobby & Recording Options -->
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-3">
+            <div>
+              <span class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-2">Meeting Lobby / Unlocking Behavior</span>
+              <div class="space-y-2 text-xs">
+                <label class="flex items-center gap-2.5 cursor-pointer">
+                  <input type="radio" name="vcUnlocking" value="Guests wait in the lobby until the host admits them" checked onchange="vcUnlockingOption = this.value" class="text-blue-600" />
+                  <span class="text-slate-800 font-medium">Guests wait in the lobby until the host admits them (Recommended)</span>
+                </label>
+                <label class="flex items-center gap-2.5 cursor-pointer">
+                  <input type="radio" name="vcUnlocking" value="Guests can join the meeting directly without waiting in lobby" onchange="vcUnlockingOption = this.value" class="text-blue-600" />
+                  <span class="text-slate-800 font-medium">Guests can join the meeting directly without waiting in lobby</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="pt-2 border-t border-slate-200">
+              <label class="flex items-center gap-2.5 cursor-pointer text-xs font-semibold text-slate-800">
+                <input
+                  type="checkbox"
+                  id="vcRecordingToggle"
+                  onchange="toggleVcRecordingField(this.checked)"
+                  class="h-4 w-4 rounded text-blue-600"
+                />
+                <span>Request Cloud Recording of the Meeting</span>
+              </label>
+              <div id="vcRecordingEmailWrapper" class="hidden mt-2.5">
+                <input
+                  type="email"
+                  id="vcRecordingEmail"
+                  placeholder="Email address to receive recording link..."
+                  class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-xs text-slate-900 bg-white focus:border-blue-600 focus:outline-none"
+                />
+              </div>
+            </div>
+          </div>
+
+          <!-- Remarks -->
+          <div>
+            <label for="vcRemarks" class="block text-sm font-semibold text-slate-900 mb-1.5">
+              Remarks / Special Instructions <span class="text-xs font-normal text-slate-400">(Optional)</span>
+            </label>
+            <textarea
+              id="vcRemarks"
+              rows="2"
+              placeholder="Breakout rooms, co-host privileges, or live streaming notes..."
+              class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm text-slate-900 focus:border-blue-600 focus:outline-none"
+            ></textarea>
+          </div>
+
+          <div class="flex flex-col-reverse sm:flex-row items-center justify-between gap-3 pt-2">
+            <button
+              type="button"
+              onclick="resetVcRequestForm()"
+              class="w-full sm:w-auto px-5 py-3 text-sm font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-xl transition-colors"
+            >
+              Clear Form
+            </button>
+            <button
+              type="submit"
+              class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-3.5 text-sm font-semibold text-white bg-amber-600 hover:bg-amber-700 rounded-xl shadow-md transition-all"
+            >
+              Submit Video Conference Request
+            </button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- VIEW 3: STARLINK BORROWER FORM (CLIENT & ADMIN)                       -->
+    <!-- ===================================================================== -->
+    <section id="view-starlink-request" class="hidden max-w-3xl mx-auto space-y-6 animate-fade-up">
+      <div class="bg-white rounded-2xl shadow-sm border border-stone-200 overflow-hidden">
+        <div class="h-2.5 bg-gradient-to-r from-emerald-800 via-teal-600 to-amber-500"></div>
+        <div class="p-6 sm:p-8">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="text-2xl font-bold text-slate-900">Starlink Portable Internet Borrower Form</h2>
+            <div class="flex items-center gap-2">
+              <span class="font-mono text-xs font-semibold text-indigo-800 bg-indigo-50 border border-indigo-200 px-2.5 py-1 rounded-lg">
+                Ref # assigned upon submission
+              </span>
+              <span class="text-xs font-medium text-rose-600 bg-rose-50 border border-rose-200 px-2.5 py-1 rounded-lg">
+                * Indicates required question
+              </span>
+            </div>
+          </div>
+          <p class="text-sm text-slate-500 mt-2">
+            Reserve a portable Starlink satellite internet unit for field deployment or GIDA outreach activities.
+          </p>
+        </div>
+      </div>
+
+      <!-- Starlink Borrower Form Fields -->
+      <form id="starlinkForm" onsubmit="handleStarlinkFormSubmit(event)" novalidate class="space-y-5">
+
+        <!-- 1. Email * -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 transition-all focus-within:border-indigo-500 focus-within:ring-2 focus-within:ring-indigo-500/10">
+          <label for="slEmail" class="block text-base font-semibold text-slate-900">
+            1. Email <span class="text-rose-600">*</span>
+          </label>
+          <p class="text-xs text-slate-500 mt-0.5 mb-3">Primary email address of the borrower.</p>
+          <input
+            type="email"
+            id="slEmail"
+            name="slEmail"
+            required
+            placeholder="your.email@doh.gov.ph"
+            class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+          />
+          <p id="err-slEmail" class="hidden text-xs font-medium text-rose-600 mt-2">Please enter a valid primary email address.</p>
+        </div>
+
+        <!-- 2. Name of the Borrower * (Dropdown) -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 transition-all focus-within:border-indigo-500 focus-within:ring-2 focus-within:ring-indigo-500/10">
+          <label for="slBorrowerName" class="block text-base font-semibold text-slate-900">
+            2. Name of the Borrower <span class="text-rose-600">*</span>
+          </label>
+          <p class="text-xs text-slate-500 mt-0.5 mb-3">Select the authorized borrower from the dropdown list.</p>
+          <select
+            id="slBorrowerName"
+            name="slBorrowerName"
+            required
+            class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm text-slate-900 bg-white focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+          >
+            <option value="">Choose Name of the Borrower...</option>
+            <option value="Rachel Rowena R. Garcia, MD, MPH, MDM">Rachel Rowena R. Garcia, MD, MPH, MDM</option>
+            <option value="Mr. Delbert M. Madrigal, RN, MPM-HSD">Mr. Delbert M. Madrigal, RN, MPM-HSD</option>
+            <option value="Ms. Sharisse T. Vitto, RN">Ms. Sharisse T. Vitto, RN</option>
+            <option value="Mr. Arjil F. Madriño, LPT">Mr. Arjil F. Madriño, LPT</option>
+            <option value="Ms. Laarni L. Mayamaya, RN">Ms. Laarni L. Mayamaya, RN</option>
+            <option value="Ms. Odessa S. Sajo, RM">Ms. Odessa S. Sajo, RM</option>
+            <option value="Mr. Gian Rae M. Maat">Mr. Gian Rae M. Maat</option>
+            <option value="Ms. Hanna Belle R. Marquez">Ms. Hanna Belle R. Marquez</option>
+            <option value="Ms. Apphia M. Monleon, RSW">Ms. Apphia M. Monleon, RSW</option>
+            <option value="Mr. Marvin Glenn A. Canay">Mr. Marvin Glenn A. Canay</option>
+            <option value="Ms. Angelou Jhoy B. Mabato">Ms. Angelou Jhoy B. Mabato</option>
+            <option value="Mr. Glenn L. Regencia">Mr. Glenn L. Regencia</option>
+            <option value="Mr. Mark Julius L. Cadag, RSW">Mr. Mark Julius L. Cadag, RSW</option>
+            <option value="Ms. Guiamela S. Magculang, RN">Ms. Guiamela S. Magculang, RN</option>
+            <option value="Ms. Mary Asther Sadia, RN">Ms. Mary Asther Sadia, RN</option>
+            <option value="Mr. Claude Ivan F. Flores, RN">Mr. Claude Ivan F. Flores, RN</option>
+            <option value="MS. Shyrlyn L. Luci">MS. Shyrlyn L. Luci</option>
+            <option value="Mr. Daryl V. Quitoriano">Mr. Daryl V. Quitoriano</option>
+            <option value="Mr. Ralph Ian S. Malvar">Mr. Ralph Ian S. Malvar</option>
+            <option value="Ms. Quennie Ann S. Merencillo">Ms. Quennie Ann S. Merencillo</option>
+            <option value="Ms. Mary Pauline M. Mariposque, RPh">Ms. Mary Pauline M. Mariposque, RPh</option>
+            <option value="Mr. Gilbert Pryce L. Manrique, RND">Mr. Gilbert Pryce L. Manrique, RND</option>
+            <option value="Ms. Mica Fate P. Loreno, RND">Ms. Mica Fate P. Loreno, RND</option>
+            <option value="Ms. Lorena A. Deloria, PTRP">Ms. Lorena A. Deloria, PTRP</option>
+            <option value="Mr. Ian L. Montenegro">Mr. Ian L. Montenegro</option>
+            <option value="Mr. John Carlo J. Sto. Domingo, LPT, CHRA">Mr. John Carlo J. Sto. Domingo, LPT, CHRA</option>
+            <option value="Ms. Veronica Irish M. Justiniane, LPT">Ms. Veronica Irish M. Justiniane, LPT</option>
+            <option value="Ms. Justine Mae E. Llamas">Ms. Justine Mae E. Llamas</option>
+            <option value="Mr. Henry M. Sarino">Mr. Henry M. Sarino</option>
+            <option value="Mr. Melvin D. Carmona">Mr. Melvin D. Carmona</option>
+            <option value="Mr. Leonell M. Leynes">Mr. Leonell M. Leynes</option>
+            <option value="Mr. Junie Joshua M. Bernales">Mr. Junie Joshua M. Bernales</option>
+          </select>
+          <p id="err-slBorrowerName" class="hidden text-xs font-medium text-rose-600 mt-2">Please select the Name of the Borrower.</p>
+        </div>
+
+        <!-- 3. Position * (Dropdown) -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 transition-all focus-within:border-indigo-500 focus-within:ring-2 focus-within:ring-indigo-500/10">
+          <label for="slPosition" class="block text-base font-semibold text-slate-900">
+            3. Position <span class="text-rose-600">*</span>
+          </label>
+          <p class="text-xs text-slate-500 mt-0.5 mb-3">Select your official position / designation.</p>
+          <select
+            id="slPosition"
+            name="slPosition"
+            required
+            class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm text-slate-900 bg-white focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+          >
+            <option value="">Choose Position...</option>
+            <option value="Development Management Officer V">Development Management Officer V</option>
+            <option value="DOH Representative">DOH Representative</option>
+            <option value="Development Management Officer III">Development Management Officer III</option>
+            <option value="Project Development Officer II">Project Development Officer II</option>
+            <option value="Project Development Officer I">Project Development Officer I</option>
+            <option value="Project Associate">Project Associate</option>
+            <option value="Information Officer II">Information Officer II</option>
+            <option value="Health Program Officer II">Health Program Officer II</option>
+            <option value="Health Program Officer I">Health Program Officer I</option>
+            <option value="Administrative Aide I">Administrative Aide I</option>
+            <option value="Administrative Officer I">Administrative Officer I</option>
+            <option value="Administrative Aide III">Administrative Aide III</option>
+            <option value="Social Welfare Assistant">Social Welfare Assistant</option>
+            <option value="Pharmacist II">Pharmacist II</option>
+            <option value="Nutritionist - Dietitian II">Nutritionist - Dietitian II</option>
+            <option value="Physical Therapist II">Physical Therapist II</option>
+            <option value="Computer Programmer II">Computer Programmer II</option>
+            <option value="Administrative Assistant II">Administrative Assistant II</option>
+            <option value="Administrative Aide IV">Administrative Aide IV</option>
+            <option value="Administrative Aide II">Administrative Aide II</option>
+          </select>
+          <p id="err-slPosition" class="hidden text-xs font-medium text-rose-600 mt-2">Please select your Position.</p>
+        </div>
+
+        <!-- 4. Program/Unit * (Dropdown) -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 transition-all focus-within:border-indigo-500 focus-within:ring-2 focus-within:ring-indigo-500/10">
+          <label for="slProgramUnit" class="block text-base font-semibold text-slate-900">
+            4. Program/Unit <span class="text-rose-600">*</span>
+          </label>
+          <p class="text-xs text-slate-500 mt-0.5 mb-3">Select your requesting program, cluster, or unit.</p>
+          <select
+            id="slProgramUnit"
+            name="slProgramUnit"
+            required
+            class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm text-slate-900 bg-white focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+          >
+            <option value="">Choose Program/Unit...</option>
+            <option value="UNIVERSAL HEALTH CARE (UHC)">UNIVERSAL HEALTH CARE (UHC)</option>
+            <option value="Infectious Diseases Cluster (IDC)">Infectious Diseases Cluster (IDC)</option>
+            <option value="Philippine Business for Social Progress (PBSP)">Philippine Business for Social Progress (PBSP)</option>
+            <option value="HEALTH EDUCATION AND PROMOTION UNIT (HEPU)">HEALTH EDUCATION AND PROMOTION UNIT (HEPU)</option>
+            <option value="HEALTH EMERGENCY MANAGEMENT SERVICES (HEMS)">HEALTH EMERGENCY MANAGEMENT SERVICES (HEMS)</option>
+            <option value="Center for Regional Epidemiology &amp; Technology Enhancement (CRE@TE) / RESU">Center for Regional Epidemiology &amp; Technology Enhancement (CRE@TE) / RESU</option>
+            <option value="VECTOR BORNE">VECTOR BORNE</option>
+            <option value="Medical Assistance for Indigent and Financially Incapacitated Program (MAIFIP)">Medical Assistance for Indigent and Financially Incapacitated Program (MAIFIP)</option>
+            <option value="Integrated Non-Communicable Disease Program Cluster (INCDPC)">Integrated Non-Communicable Disease Program Cluster (INCDPC)</option>
+            <option value="Environmental and Occupational Health Cluster (EOHC)">Environmental and Occupational Health Cluster (EOHC)</option>
+            <option value="FAMILY HEALTH CARE (FHC)">FAMILY HEALTH CARE (FHC)</option>
+            <option value="HUMAN RESOURCES FOR HEALTH (HRH)">HUMAN RESOURCES FOR HEALTH (HRH)</option>
+            <option value="Information and Communications Technology Unit (ICTU)">Information and Communications Technology Unit (ICTU)</option>
+            <option value="ADMINISTRATIVE SECTION">ADMINISTRATIVE SECTION</option>
+          </select>
+          <p id="err-slProgramUnit" class="hidden text-xs font-medium text-rose-600 mt-2">Please select a Program/Unit.</p>
+        </div>
+
+        <!-- 5 & 6. Reservation Dates (Start & End of the Activity) * -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+            <div>
+              <label for="slResStartDate" class="block text-base font-semibold text-slate-900">
+                5. Reservation Date (Start of the Activity) <span class="text-rose-600">*</span>
+              </label>
+              <p class="text-xs text-slate-500 mt-0.5 mb-3">Example: January 7, 2026</p>
+              <input
+                type="date"
+                id="slResStartDate"
+                name="slResStartDate"
+                required
+                class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm text-slate-900 focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+              />
+              <p id="err-slResStartDate" class="hidden text-xs font-medium text-rose-600 mt-2">Reservation start date is required.</p>
+            </div>
+
+            <div>
+              <label for="slResEndDate" class="block text-base font-semibold text-slate-900">
+                6. Reservation Date (End of the Activity) <span class="text-rose-600">*</span>
+              </label>
+              <p class="text-xs text-slate-500 mt-0.5 mb-3">Example: January 7, 2026</p>
+              <input
+                type="date"
+                id="slResEndDate"
+                name="slResEndDate"
+                required
+                class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm text-slate-900 focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+              />
+              <p id="err-slResEndDate" class="hidden text-xs font-medium text-rose-600 mt-2">Reservation end date is required (on or after start date).</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 7 & 8. Date Borrowed & Date Returned * -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+            <div>
+              <label for="slDateBorrowed" class="block text-base font-semibold text-slate-900">
+                7. Date Borrowed <span class="text-rose-600">*</span>
+              </label>
+              <p class="text-xs text-slate-500 mt-0.5 mb-3">Scheduled pickup/release date of Starlink unit.</p>
+              <input
+                type="date"
+                id="slDateBorrowed"
+                name="slDateBorrowed"
+                required
+                class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm text-slate-900 focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+              />
+              <p id="err-slDateBorrowed" class="hidden text-xs font-medium text-rose-600 mt-2">Date Borrowed is required.</p>
+            </div>
+
+            <div>
+              <label for="slDateReturned" class="block text-base font-semibold text-slate-900">
+                8. Date Returned <span class="text-rose-600">*</span>
+              </label>
+              <p class="text-xs text-slate-500 mt-0.5 mb-3">Expected return date of Starlink unit to ICTU.</p>
+              <input
+                type="date"
+                id="slDateReturned"
+                name="slDateReturned"
+                required
+                class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm text-slate-900 focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+              />
+              <p id="err-slDateReturned" class="hidden text-xs font-medium text-rose-600 mt-2">Date Returned is required.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 9. Title of the Activity * -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 transition-all focus-within:border-indigo-500 focus-within:ring-2 focus-within:ring-indigo-500/10">
+          <label for="slActivityTitle" class="block text-base font-semibold text-slate-900">
+            9. Title of the Activity <span class="text-rose-600">*</span>
+          </label>
+          <p class="text-xs text-slate-500 mt-0.5 mb-3">Official name of the outreach, field monitoring, or health activity.</p>
+          <input
+            type="text"
+            id="slActivityTitle"
+            name="slActivityTitle"
+            required
+            placeholder="e.g., GIDA Medical Mission &amp; iClinicSys Field Deployment"
+            class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+          />
+          <p id="err-slActivityTitle" class="hidden text-xs font-medium text-rose-600 mt-2">Title of the Activity is required.</p>
+        </div>
+
+        <!-- 10. Location of the Activity * -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 transition-all focus-within:border-indigo-500 focus-within:ring-2 focus-within:ring-indigo-500/10">
+          <label for="slActivityLocation" class="block text-base font-semibold text-slate-900">
+            10. Location of the Activity <span class="text-rose-600">*</span>
+          </label>
+          <p class="text-xs text-slate-500 mt-0.5 mb-3">Municipality, Province, Barangay, or Health Facility venue.</p>
+          <input
+            type="text"
+            id="slActivityLocation"
+            name="slActivityLocation"
+            required
+            placeholder="e.g., Barangay Cawit, Boac, Marinduque"
+            class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+          />
+          <p id="err-slActivityLocation" class="hidden text-xs font-medium text-rose-600 mt-2">Location of the Activity is required.</p>
+        </div>
+
+        <!-- 11. Remarks (Optional) -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 transition-all focus-within:border-indigo-500 focus-within:ring-2 focus-within:ring-indigo-500/10">
+          <div class="flex items-center justify-between">
+            <label for="slRemarks" class="block text-base font-semibold text-slate-900">
+              11. Remarks
+            </label>
+            <span class="text-xs font-medium text-slate-400 bg-slate-100 px-2 py-0.5 rounded-md">Optional</span>
+          </div>
+          <p class="text-xs text-slate-500 mt-0.5 mb-3">Specify power station accessories needed, kit number preference, or special notes.</p>
+          <textarea
+            id="slRemarks"
+            name="slRemarks"
+            rows="3"
+            placeholder="Additional notes or equipment accessories requested..."
+            class="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm text-slate-900 placeholder-slate-400 focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+          ></textarea>
+        </div>
+
+        <!-- Form Action Buttons -->
+        <div class="flex flex-col-reverse sm:flex-row items-center justify-between gap-3 pt-2 pb-6">
+          <button
+            type="button"
+            onclick="resetStarlinkForm()"
+            class="w-full sm:w-auto px-5 py-3 text-sm font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-200/70 rounded-xl transition-colors"
+          >
+            Clear Form
+          </button>
+
+          <button
+            type="submit"
+            class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-3.5 text-sm font-semibold text-white bg-emerald-800 hover:bg-emerald-900 active:bg-emerald-950 rounded-xl shadow-md hover:shadow-lg transition-all focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:ring-offset-2"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8.111 16.404a5.5 5.5 0 017.778 0M12 20h.01m-7.08-7.071c3.904-3.905 10.236-3.905 14.141 0M1.394 9.393c5.857-5.857 15.355-5.857 21.213 0" />
+            </svg>
+            Submit Starlink Borrower Request
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- VIEW 1B: CLIENT SELF-SERVICE STATUS TRACKER                           -->
+    <!-- ===================================================================== -->
+    <section id="view-client-status" class="hidden max-w-3xl mx-auto space-y-6 animate-fade-up">
+      <div class="bg-white rounded-2xl shadow-sm border border-stone-200 overflow-hidden">
+        <div class="h-2 bg-gradient-to-r from-emerald-700 to-amber-500"></div>
+        <div class="p-6 sm:p-8">
+          <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
+            <div>
+              <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-teal-700 bg-teal-50 border border-teal-200 px-2.5 py-0.5 rounded-full">
+                Client Self-Service Portal
+              </span>
+              <h2 class="text-2xl font-bold text-slate-900 mt-2">Track My Request Status</h2>
+              <p class="text-sm text-slate-500 mt-1">
+                Enter your <strong>TATS Ticket Reference</strong> (<span class="font-mono text-slate-700">TATS-2026-1044</span>), <strong>Video Conference Series</strong> (<span class="font-mono text-slate-700">VC-614</span>), <strong>Starlink Reference</strong> (<span class="font-mono text-slate-700">SL-2026-004</span>), or <strong>Registered Email Address</strong>.
+              </p>
+            </div>
+            <button
+              type="button"
+              onclick="syncFromSharedDatabase(true)"
+              class="self-start inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-xl border border-slate-300 bg-slate-50 hover:bg-slate-100 text-slate-700 transition-colors shrink-0"
+            >
+              Refresh Status
+            </button>
+          </div>
+
+          <!-- Search Input Form -->
+          <form id="clientLookupForm" onsubmit="lookupClientRequestStatus(event)" class="mt-6">
+            <label for="clientStatusLookupInput" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-2">
+              Ticket Reference, Series Number, Starlink Ref, or Email Address
+            </label>
+            <div class="flex flex-col sm:flex-row gap-3">
+              <div class="relative flex-1">
+                <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                  </svg>
+                </div>
+                <input
+                  type="text"
+                  id="clientStatusLookupInput"
+                  placeholder="e.g., TATS-2026-1044, VC-614, SL-2026-004, or email"
+                  class="w-full rounded-xl border border-slate-300 pl-11 pr-4 py-3 text-sm text-slate-900 placeholder-slate-400 focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-500/20"
+                />
+              </div>
+              <button
+                type="submit"
+                class="inline-flex items-center justify-center gap-2 px-6 py-3 text-sm font-semibold text-white bg-emerald-700 hover:bg-emerald-800 rounded-xl shadow-sm transition-colors shrink-0"
+              >
+                Check Status
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- Client Status Search Results Container -->
+      <div id="clientStatusResultContainer" class="space-y-4">
+        <div class="bg-white rounded-2xl border border-slate-200 p-8 text-center">
+          <div class="w-12 h-12 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center mx-auto mb-3">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+          </div>
+          <p class="text-xs text-slate-500">
+            Enter your reference number or email address above to inspect live approval status and meeting details.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- VIEW 6: ADMIN ALL RECORDS MANAGER                                     -->
+    <!-- ===================================================================== -->
+    <section id="view-tracker" class="hidden space-y-6 animate-fade-up">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-5 border-b border-slate-200">
+          <div>
+            <h2 class="text-xl font-bold text-slate-900">All Support, Video Conference &amp; Starlink Records</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Manage Technical Assistance tickets, Video Conference bookings, and Starlink equipment loans</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2.5">
+            <button
+              type="button"
+              onclick="syncFromSharedDatabase(true)"
+              class="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-xl border border-teal-300 bg-teal-50 hover:bg-teal-100 text-teal-800 transition-colors"
+            >
+              Sync Google Sheets
+            </button>
+            <button
+              type="button"
+              onclick="exportAllRecordsToExcel()"
+              class="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 transition-colors"
+            >
+              Export Excel (.xlsx)
+            </button>
+          </div>
+        </div>
+
+        <!-- Sub-Tabs -->
+        <div class="flex flex-wrap gap-2 mt-5">
+          <button
+            id="subtab-btn-tats"
+            type="button"
+            onclick="switchAdminRecordSubtab('tats')"
+            class="px-4 py-2 text-xs font-bold rounded-xl border border-slate-900 bg-slate-900 text-white transition-colors"
+          >
+            TATS Tickets (<span id="subtab-count-tats">0</span>)
+          </button>
+          <button
+            id="subtab-btn-vc"
+            type="button"
+            onclick="switchAdminRecordSubtab('vc')"
+            class="px-4 py-2 text-xs font-bold rounded-xl border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 transition-colors"
+          >
+            Video Conference (<span id="subtab-count-vc">0</span>)
+          </button>
+          <button
+            id="subtab-btn-starlink"
+            type="button"
+            onclick="switchAdminRecordSubtab('starlink')"
+            class="px-4 py-2 text-xs font-bold rounded-xl border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 transition-colors"
+          >
+            Starlink Borrower (<span id="subtab-count-starlink">0</span>)
+          </button>
+        </div>
+
+        <!-- SUB-PANEL A: TATS TICKETS -->
+        <div id="admin-subpanel-tats" class="mt-6 space-y-5">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-4">
+              <p class="text-[11px] font-bold uppercase text-slate-500">Total TATS Tickets</p>
+              <p id="tats-stat-total" class="text-2xl font-extrabold text-slate-900 mt-1">0</p>
+            </div>
+            <div class="bg-emerald-50/70 border border-emerald-200 rounded-xl p-4">
+              <p class="text-[11px] font-bold uppercase text-emerald-700">Solved (YES)</p>
+              <p id="tats-stat-solved" class="text-2xl font-extrabold text-emerald-700 mt-1">0</p>
+            </div>
+            <div class="bg-amber-50/70 border border-amber-200 rounded-xl p-4">
+              <p class="text-[11px] font-bold uppercase text-amber-700">Open / Unsolved (NO)</p>
+              <p id="tats-stat-unsolved" class="text-2xl font-extrabold text-amber-700 mt-1">0</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-4 gap-3">
+            <input
+              type="text"
+              id="searchTatsTickets"
+              oninput="renderTickets()"
+              placeholder="Search name, facility, ref #, or issue..."
+              class="rounded-xl border border-slate-300 px-3.5 py-2 text-xs text-slate-900 focus:border-teal-600 focus:outline-none"
+            />
+            <select
+              id="filterTatsSystem"
+              onchange="renderTickets()"
+              class="rounded-xl border border-slate-300 px-3.5 py-2 text-xs text-slate-900 bg-white focus:border-teal-600 focus:outline-none"
+            >
+              <option value="ALL">All Information Systems</option>
+              <option value="iHOMIS">iHOMIS</option>
+              <option value="iHOMIS+">iHOMIS+</option>
+              <option value="HBSYS">HBSYS</option>
+              <option value="iClinicSys">iClinicSys</option>
+              <option value="PHIE">PHIE / eClaims</option>
+            </select>
+            <select
+              id="filterTatsStatus"
+              onchange="renderTickets()"
+              class="rounded-xl border border-slate-300 px-3.5 py-2 text-xs text-slate-900 bg-white focus:border-teal-600 focus:outline-none"
+            >
+              <option value="ALL">All Statuses (YES &amp; No)</option>
+              <option value="YES">Solved (YES)</option>
+              <option value="No">Unsolved (No)</option>
+            </select>
+            <select
+              id="sortTatsOrder"
+              onchange="renderTickets()"
+              class="rounded-xl border border-slate-300 px-3.5 py-2 text-xs font-semibold text-slate-900 bg-white focus:border-teal-600 focus:outline-none"
+            >
+              <option value="LATEST">Sort: Latest to Oldest</option>
+              <option value="OLDEST">Sort: Oldest to Latest</option>
+            </select>
+          </div>
+
+          <div id="tatsTicketsListContainer" class="space-y-4"></div>
+        </div>
+
+        <!-- SUB-PANEL B: VIDEO CONFERENCE REQUESTS -->
+        <div id="admin-subpanel-vc" class="hidden mt-6 space-y-5">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div class="bg-blue-50/70 border border-blue-200 rounded-xl p-4">
+              <p class="text-[11px] font-bold uppercase text-blue-700">Total VC Requests</p>
+              <p id="vc-stat-total" class="text-2xl font-extrabold text-blue-900 mt-1">0</p>
+            </div>
+            <div class="bg-amber-50/70 border border-amber-200 rounded-xl p-4">
+              <p class="text-[11px] font-bold uppercase text-amber-700">Pending Approval</p>
+              <p id="vc-stat-pending" class="text-2xl font-extrabold text-amber-700 mt-1">0</p>
+            </div>
+            <div class="bg-emerald-50/70 border border-emerald-200 rounded-xl p-4">
+              <p class="text-[11px] font-bold uppercase text-emerald-700">Scheduled / Completed</p>
+              <p id="vc-stat-scheduled" class="text-2xl font-extrabold text-emerald-700 mt-1">0</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <input
+              type="text"
+              id="searchVcRequests"
+              oninput="renderVcRequestsList()"
+              placeholder="Search Series #, requester name, email, meeting title, division..."
+              class="rounded-xl border border-slate-300 px-3.5 py-2 text-xs text-slate-900 focus:border-blue-600 focus:outline-none"
+            />
+            <select
+              id="filterVcStatus"
+              onchange="renderVcRequestsList()"
+              class="rounded-xl border border-slate-300 px-3.5 py-2 text-xs text-slate-900 bg-white focus:border-blue-600 focus:outline-none"
+            >
+              <option value="ALL">All Video Conference Statuses</option>
+              <option value="Pending">Pending</option>
+              <option value="Scheduled / Approved">Scheduled / Approved</option>
+              <option value="Completed">Completed</option>
+            </select>
+            <select
+              id="sortVcOrder"
+              onchange="renderVcRequestsList()"
+              class="rounded-xl border border-slate-300 px-3.5 py-2 text-xs font-semibold text-slate-900 bg-white focus:border-blue-600 focus:outline-none"
+            >
+              <option value="LATEST">Sort: Latest to Oldest</option>
+              <option value="OLDEST">Sort: Oldest to Latest</option>
+            </select>
+          </div>
+
+          <div id="vcRequestsListContainer" class="space-y-4"></div>
+        </div>
+
+        <!-- SUB-PANEL C: STARLINK BORROWER REQUESTS -->
+        <div id="admin-subpanel-starlink" class="hidden mt-6 space-y-5">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div class="bg-indigo-50/70 border border-indigo-200 rounded-xl p-4">
+              <p class="text-[11px] font-bold uppercase text-indigo-700">Total Starlink Requests</p>
+              <p id="sl-stat-total" class="text-2xl font-extrabold text-indigo-900 mt-1">0</p>
+            </div>
+            <div class="bg-amber-50/70 border border-amber-200 rounded-xl p-4">
+              <p class="text-[11px] font-bold uppercase text-amber-700">Pending / Active Loan</p>
+              <p id="sl-stat-active" class="text-2xl font-extrabold text-amber-700 mt-1">0</p>
+            </div>
+            <div class="bg-emerald-50/70 border border-emerald-200 rounded-xl p-4">
+              <p class="text-[11px] font-bold uppercase text-emerald-700">Returned</p>
+              <p id="sl-stat-returned" class="text-2xl font-extrabold text-emerald-700 mt-1">0</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <input
+              type="text"
+              id="searchStarlinkRequests"
+              oninput="renderStarlinkRequestsList()"
+              placeholder="Search Ref #, borrower name, activity, location..."
+              class="rounded-xl border border-slate-300 px-3.5 py-2 text-xs text-slate-900 focus:border-indigo-600 focus:outline-none"
+            />
+            <select
+              id="filterStarlinkStatus"
+              onchange="renderStarlinkRequestsList()"
+              class="rounded-xl border border-slate-300 px-3.5 py-2 text-xs text-slate-900 bg-white focus:border-indigo-600 focus:outline-none"
+            >
+              <option value="ALL">All Starlink Statuses</option>
+              <option value="Pending">Pending</option>
+              <option value="Approved / Borrowed">Approved / Borrowed</option>
+              <option value="Returned">Returned</option>
+            </select>
+            <select
+              id="sortStarlinkOrder"
+              onchange="renderStarlinkRequestsList()"
+              class="rounded-xl border border-slate-300 px-3.5 py-2 text-xs font-semibold text-slate-900 bg-white focus:border-indigo-600 focus:outline-none"
+            >
+              <option value="LATEST">Sort: Latest to Oldest</option>
+              <option value="OLDEST">Sort: Oldest to Latest</option>
+            </select>
+          </div>
+
+          <div id="starlinkRequestsListContainer" class="space-y-4"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- ADMIN LOGIN MODAL                                                     -->
+  <!-- ===================================================================== -->
+  <div id="adminLoginModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-xs">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 sm:p-7 shadow-2xl border border-slate-200 animate-fade-up">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-bold text-slate-900">Admin Console Login</h3>
+        <button type="button" onclick="closeAdminLoginModal()" class="p-1.5 text-slate-400 hover:text-slate-700 rounded-lg">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <p class="text-xs text-slate-500 mt-1">Server-verified authentication required to unlock the Admin Console.</p>
+
+      <form onsubmit="handleAdminLoginSubmit(event)" class="mt-4 space-y-4">
+        <div>
+          <label for="adminPasscodeInput" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">
+            Admin Passcode
+          </label>
+          <input
+            type="password"
+            id="adminPasscodeInput"
+            required
+            autocomplete="current-password"
+            placeholder="Enter admin passcode"
+            class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm text-slate-900 focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-500/20"
+          />
+          <p id="adminLoginError" class="hidden text-xs font-semibold text-rose-600 mt-1.5">
+            Incorrect passcode. Please try again.
+          </p>
+        </div>
+
+        <div class="flex gap-2.5 pt-2">
+          <button
+            type="button"
+            onclick="closeAdminLoginModal()"
+            class="flex-1 px-4 py-2.5 text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition-colors"
+          >
+            Cancel
+          </button>
+          <button
+            type="submit"
+            id="adminUnlockSubmitBtn"
+            class="flex-1 px-4 py-2.5 text-sm font-semibold text-white bg-teal-600 hover:bg-teal-700 rounded-xl shadow-sm transition-colors"
+          >
+            Unlock Admin
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- SUBMISSION CONFIRMATION MODAL                                         -->
+  <!-- ===================================================================== -->
+  <div id="confirmationModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-xs">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 sm:p-7 shadow-2xl border border-slate-200 animate-fade-up text-center">
+      <div class="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+        </svg>
+      </div>
+      <h3 class="text-lg font-bold text-slate-900 mt-4">Request Submitted Successfully!</h3>
+      <p class="text-xs text-slate-500 mt-1">Please save your reference number below to track your status:</p>
+
+      <div class="mt-3 bg-slate-900 text-teal-400 font-mono font-bold text-base py-2.5 px-4 rounded-xl select-all" id="modalRefNumber">
+        TATS-2026-1044
+      </div>
+
+      <div id="modalSummaryDetails" class="mt-4 text-left bg-slate-50 border border-slate-200 rounded-xl p-3.5 text-xs text-slate-600 space-y-1"></div>
+
+      <div class="mt-5 flex flex-col sm:flex-row gap-2.5">
+        <button
+          type="button"
+          onclick="closeConfirmationModal()"
+          class="flex-1 px-4 py-2.5 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition-colors"
+        >
+          Close
+        </button>
+        <button
+          id="modalPrimaryActionBtn"
+          type="button"
+          onclick="handleConfirmationPrimaryAction()"
+          class="flex-1 px-4 py-2.5 text-xs font-semibold text-white bg-teal-600 hover:bg-teal-700 rounded-xl shadow-sm transition-colors"
+        >
+          Track Request Status
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- ADMIN APPROVE VIDEO CONFERENCE MODAL (PASTE MEETING DETAILS)          -->
+  <!-- ===================================================================== -->
+  <div id="vcApproveModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-xs">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 sm:p-7 shadow-2xl border border-slate-200 animate-fade-up">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center shrink-0">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
+            </svg>
+          </div>
+          <div>
+            <h3 class="text-lg font-bold text-slate-900">Approve Video Conference Request</h3>
+            <p id="vcApproveSubtitle" class="text-xs text-slate-500">Paste the meeting details &amp; invitation before approving</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeVcApproveModal()" class="p-1.5 text-slate-400 hover:text-slate-700 rounded-lg">
           <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
             <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
           </svg>
         </button>
       </div>
 
-      <div class="p-5 overflow-y-auto space-y-4 text-xs text-slate-700">
-        <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3.5 text-emerald-950 space-y-1">
-          <p class="font-bold">Quick Deployment Checklist:</p>
-          <ol class="list-decimal list-inside space-y-0.5">
-            <li>Open your Google Sheet &rarr; <strong>Extensions &rarr; Apps Script</strong> &rarr; paste the code below into <span class="font-mono font-semibold">Code.gs</span>.</li>
-            <li>Go to <strong>Project Settings &rarr; Script Properties</strong> and add <span class="font-mono font-semibold">ADMIN_PASSCODE</span> (default fallback is <span class="font-mono">admin123</span>).</li>
-            <li>Click <strong>Deploy &rarr; New deployment &rarr; Web app</strong> (Execute as: <em>Me</em>, Who has access: <em>Anyone</em>).</li>
-            <li>Copy the generated <span class="font-mono">/exec</span> URL into <span class="font-mono font-semibold">SHARED_DB_API_URL</span> inside this HTML file.</li>
-          </ol>
+      <div id="vcApproveMeetingInfo" class="mt-4 bg-slate-50 border border-slate-200 rounded-xl p-3.5 text-xs text-slate-700 space-y-1"></div>
+
+      <form id="vcApproveForm" onsubmit="confirmVcApprovalWithLink(event)" novalidate class="mt-4 space-y-4">
+        <input type="hidden" id="vcApproveTargetId" value="" />
+        <div>
+          <label for="vcApproveWebexLinkInput" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">
+            Meeting Details / Invitation <span class="text-rose-600">*</span>
+          </label>
+          <textarea
+            id="vcApproveWebexLinkInput"
+            rows="6"
+            required
+            placeholder="Paste complete meeting invitation details here (Meeting link, Meeting number, Password, Host key, etc.)..."
+            class="w-full rounded-xl border border-slate-300 px-4 py-3 text-xs font-mono text-slate-900 placeholder-slate-400 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+          ></textarea>
+          <p id="err-vcApproveWebexLink" class="hidden text-xs font-medium text-rose-600 mt-1.5">
+            Please paste the meeting details before approving.
+          </p>
         </div>
 
-        <div class="flex items-center justify-between">
-          <span class="font-bold text-slate-800 uppercase tracking-wider text-[11px]">Complete Code.gs Source</span>
+        <div class="flex gap-2.5 pt-2">
           <button
             type="button"
-            onclick="copyAppsScriptCode()"
-            class="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold text-white bg-teal-600 hover:bg-teal-700 rounded-lg shadow-xs transition-colors"
+            onclick="closeVcApproveModal()"
+            class="flex-1 px-4 py-2.5 text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition-colors"
           >
-            Copy Code.gs to Clipboard
+            Cancel
+          </button>
+          <button
+            type="submit"
+            class="flex-1 px-4 py-2.5 text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-xl shadow-sm transition-colors"
+          >
+            Save Details &amp; Approve
           </button>
         </div>
+      </form>
+    </div>
+  </div>
 
-        <textarea
-          id="appsScriptCodeBox"
-          readonly
-          rows="16"
-          class="w-full rounded-xl border border-slate-300 bg-slate-900 text-emerald-300 font-mono text-[11px] p-4 leading-relaxed focus:outline-none"
-        >const DRIVE_FOLDER_NAME = 'TATS_Attachments';
-
-const SHEET_SCHEMAS = {
-  'TATS Tickets': [
-    'id', 'seriesNumber', 'submittedAt', 'email', 'fullName',
-    'provinceFacility', 'infoSystem', 'errorDescription', 'anydeskAddress',
-    'solved', 'resolutionDetails', 'attachmentName', 'attachmentData'
-  ],
-  'Video Conference': [
-    'id', 'seriesNumber', 'submittedAt', 'requesterName', 'requesterEmail',
-    'title', 'dateOfMeeting', 'timeOfMeeting', 'lengthHours', 'participants',
-    'hostAndCoHost', 'officeEmail', 'divisionOffice', 'recordingSendTo',
-    'unlockingOption', 'remarks', 'status', 'webexLink'
-  ],
-  'Starlink Borrower': [
-    'id', 'seriesNumber', 'submittedAt', 'email', 'borrowerName',
-    'position', 'programUnit', 'resStartDate', 'resEndDate',
-    'dateBorrowed', 'dateReturned', 'activityTitle', 'activityLocation',
-    'remarks', 'status'
-  ]
-};
-
-function ensureSheetHeaders() {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
-  Object.keys(SHEET_SCHEMAS).forEach(function(sheetName) {
-    let sheet = ss.getSheetByName(sheetName);
-    if (!sheet) {
-      sheet = ss.insertSheet(sheetName);
-    }
-    const expectedHeaders = SHEET_SCHEMAS[sheetName];
-    if (sheet.getLastRow() === 0) {
-      sheet.appendRow(expectedHeaders);
-      sheet.getRange(1, 1, 1, expectedHeaders.length).setFontWeight('bold');
-      sheet.setFrozenRows(1);
-    } else {
-      const currentLastCol = sheet.getLastColumn();
-      const existingHeaders = sheet.getRange(1, 1, 1, currentLastCol).getValues()[0].map(String);
-      expectedHeaders.forEach(function(colName) {
-        if (existingHeaders.indexOf(colName) === -1) {
-          const nextCol = sheet.getLastColumn() + 1;
-          sheet.getRange(1, nextCol).setValue(colName).setFontWeight('bold');
-        }
-      });
-    }
-  });
-}
-
-function getOrCreateAttachmentFolder() {
-  const folders = DriveApp.getFoldersByName(DRIVE_FOLDER_NAME);
-  if (folders.hasNext()) return folders.next();
-  const folder = DriveApp.createFolder(DRIVE_FOLDER_NAME);
-  folder.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
-  return folder;
-}
-
-function saveBase64AttachmentToDrive(ticketId, fileName, dataUrl) {
-  try {
-    if (!dataUrl || String(dataUrl).indexOf('data:') !== 0) return dataUrl || '';
-    const parts = String(dataUrl).split(',');
-    const meta = parts[0];
-    const base64Body = parts[1];
-    const mimeMatch = meta.match(/data:([^;]+);base64/);
-    const mimeType = mimeMatch ? mimeMatch[1] : 'image/jpeg';
-    const bytes = Utilities.base64Decode(base64Body);
-    const safeName = (ticketId || 'TATS') + '_' + (fileName || 'attachment');
-    const blob = Utilities.newBlob(bytes, mimeType, safeName);
-    const folder = getOrCreateAttachmentFolder();
-    const file = folder.createFile(blob);
-    file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
-    if (mimeType === 'application/pdf') {
-      return 'https://drive.google.com/file/d/' + file.getId() + '/preview';
-    }
-    return 'https://drive.google.com/thumbnail?id=' + file.getId() + '&sz=w1600';
-  } catch (err) {
-    return String(dataUrl).length <= 49000 ? dataUrl : '';
-  }
-}
-
-function processAttachmentsPayload(ticketId, rawAttachmentData) {
-  if (!rawAttachmentData) return '';
-  const trimmed = String(rawAttachmentData).trim();
-  if (trimmed.indexOf('[') === 0) {
-    try {
-      const list = JSON.parse(trimmed);
-      if (Array.isArray(list)) {
-        const uploadedList = list.map(function(att, idx) {
-          const url = saveBase64AttachmentToDrive(ticketId, att.name || ('file_' + (idx + 1)), att.dataUrl);
-          return {
-            name: att.name || ('Attachment ' + (idx + 1)),
-            type: att.type || 'image/jpeg',
-            sizeLabel: att.sizeLabel || 'Cloud',
-            dataUrl: url
-          };
-        });
-        return JSON.stringify(uploadedList);
-      }
-    } catch (e) {}
-  }
-  return saveBase64AttachmentToDrive(ticketId, 'attachment', trimmed);
-}
-
-function doGet(e) {
-  ensureSheetHeaders();
-  const params = (e && e.parameter) ? e.parameter : {};
-
-  if (params.action === 'verifyAdmin') {
-    const props = PropertiesService.getScriptProperties();
-    const configuredPass = props.getProperty('ADMIN_PASSCODE') || 'admin123';
-    const isMatch = String(params.passcode || '') === String(configuredPass);
-    return ContentService.createTextOutput(JSON.stringify({
-      status: isMatch ? 'ok' : 'unauthorized',
-      authorized: isMatch,
-      token: isMatch ? Utilities.getUuid() : ''
-    })).setMimeType(ContentService.MimeType.JSON);
-  }
-
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
-  const readSheet = function(name) {
-    const sheet = ss.getSheetByName(name);
-    if (!sheet || sheet.getLastRow() <= 1) return [];
-    const values = sheet.getDataRange().getValues();
-    const headers = values[0].map(String);
-    return values.slice(1).map(function(row) {
-      const obj = {};
-      headers.forEach(function(h, i) { obj[h] = row[i]; });
-      return obj;
-    });
-  };
-
-  return ContentService.createTextOutput(JSON.stringify({
-    status: 'ok',
-    data: {
-      tats: readSheet('TATS Tickets'),
-      vc: readSheet('Video Conference'),
-      starlink: readSheet('Starlink Borrower')
-    }
-  })).setMimeType(ContentService.MimeType.JSON);
-}
-
-function doPost(e) {
-  const lock = LockService.getScriptLock();
-  lock.waitLock(15000);
-  try {
-    ensureSheetHeaders();
-    const payload = JSON.parse(e.postData.contents);
-    const action = payload.action;
-    const sheetName = payload.sheetName;
-    const record = payload.record || {};
-
-    const ss = SpreadsheetApp.getActiveSpreadsheet();
-    const sheet = ss.getSheetByName(sheetName);
-    if (!sheet) throw new Error('Sheet not found: ' + sheetName);
-
-    const headers = sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0].map(String);
-
-    if (action === 'create') {
-      if (sheetName === 'TATS Tickets' && record.attachmentData) {
-        record.attachmentData = processAttachmentsPayload(record.id, record.attachmentData);
-      }
-      const rowValues = headers.map(function(h) {
-        return record[h] !== undefined && record[h] !== null ? record[h] : '';
-      });
-      sheet.appendRow(rowValues);
-      return ContentService.createTextOutput(JSON.stringify({ status: 'ok', action: 'created', id: record.id }))
-        .setMimeType(ContentService.MimeType.JSON);
-    }
-
-    if (action === 'updateStatus') {
-      const data = sheet.getDataRange().getValues();
-      const idColIdx = headers.indexOf('id');
-      for (let r = 1; r < data.length; r++) {
-        if (String(data[r][idColIdx]).trim() === String(record.id).trim()) {
-          Object.keys(record).forEach(function(key) {
-            if (key === 'id') return;
-            const colIdx = headers.indexOf(key);
-            if (colIdx !== -1) {
-              sheet.getRange(r + 1, colIdx + 1).setValue(record[key]);
-            }
-          });
-          break;
-        }
-      }
-      return ContentService.createTextOutput(JSON.stringify({ status: 'ok', action: 'updated', id: record.id }))
-        .setMimeType(ContentService.MimeType.JSON);
-    }
-
-    return ContentService.createTextOutput(JSON.stringify({ status: 'error', message: 'Unknown action' }))
-      .setMimeType(ContentService.MimeType.JSON);
-  } finally {
-    lock.releaseLock();
-  }
-}</textarea>
+  <!-- ===================================================================== -->
+  <!-- ADMIN RESOLVE TATS TICKET MODAL (RESOLUTION DETAILS)                  -->
+  <!-- ===================================================================== -->
+  <div id="tatsResolveModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-xs">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 sm:p-7 shadow-2xl border border-slate-200 animate-fade-up">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+          </div>
+          <div>
+            <h3 class="text-lg font-bold text-slate-900">Resolve Technical Assistance Ticket</h3>
+            <p id="tatsResolveSubtitle" class="text-xs text-slate-500">Document how the technical issue was resolved</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeTatsResolveModal()" class="p-1.5 text-slate-400 hover:text-slate-700 rounded-lg">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
       </div>
 
-      <div class="px-6 py-3.5 bg-slate-50 border-t border-slate-200 flex justify-end">
-        <button
-          type="button"
-          onclick="closeAppsScriptSetupModal()"
-          class="px-4 py-2 text-xs font-semibold text-slate-700 bg-white border border-slate-300 rounded-xl hover:bg-slate-100"
-        >
-          Close
+      <div id="tatsResolveTicketInfo" class="mt-4 bg-slate-50 border border-slate-200 rounded-xl p-3.5 text-xs text-slate-700 space-y-1"></div>
+
+      <form id="tatsResolveForm" onsubmit="confirmTatsResolution(event)" novalidate class="mt-4 space-y-4">
+        <input type="hidden" id="tatsResolveTargetId" value="" />
+        <div>
+          <label for="tatsResolutionNotesInput" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">
+            Resolution Details / Action Taken <span class="text-rose-600">*</span>
+          </label>
+          <textarea
+            id="tatsResolutionNotesInput"
+            rows="4"
+            required
+            placeholder="Describe the troubleshooting steps performed, configuration fixes, database updates, or remote support actions taken..."
+            class="w-full rounded-xl border border-slate-300 px-4 py-3 text-xs text-slate-900 placeholder-slate-400 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+          ></textarea>
+          <p id="err-tatsResolutionNotes" class="hidden text-xs font-medium text-rose-600 mt-1.5">
+            Please enter details on how the technical assistance was resolved.
+          </p>
+        </div>
+
+        <div class="flex gap-2.5 pt-2">
+          <button
+            type="button"
+            onclick="closeTatsResolveModal()"
+            class="flex-1 px-4 py-2.5 text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition-colors"
+          >
+            Cancel
+          </button>
+          <button
+            type="submit"
+            class="flex-1 px-4 py-2.5 text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-sm transition-colors"
+          >
+            Save Resolution &amp; Mark Solved
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- ATTACHMENT IMAGE / PDF LIGHTBOX MODAL (MULTI-ATTACHMENT GALLERY)      -->
+  <!-- ===================================================================== -->
+  <div id="imageModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-xs" onclick="closeImageModal()">
+    <div class="bg-white rounded-2xl max-w-3xl w-full overflow-hidden shadow-2xl border border-slate-700" onclick="event.stopPropagation()">
+      <div class="flex items-center justify-between px-5 py-3.5 border-b border-slate-200 gap-3">
+        <div class="min-w-0 flex items-center gap-2.5">
+          <h4 id="imageModalTitle" class="text-sm font-bold text-slate-900 truncate">Error Screenshot</h4>
+          <span id="imageModalCounter" class="hidden text-xs font-mono font-bold text-teal-800 bg-teal-50 border border-teal-200 px-2 py-0.5 rounded-md shrink-0">
+            1 / 1
+          </span>
+        </div>
+        <button type="button" onclick="closeImageModal()" class="p-1 text-slate-500 hover:text-slate-900 rounded-lg shrink-0">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
         </button>
+      </div>
+
+      <!-- Multi-attachment selector strip -->
+      <div id="imageModalAttachmentTabs" class="hidden px-5 py-2.5 bg-slate-100 border-b border-slate-200 flex items-center gap-2 overflow-x-auto"></div>
+
+      <div class="relative bg-slate-900 flex items-center justify-center max-h-[70vh] overflow-auto p-4">
+        <button
+          id="imageModalPrevBtn"
+          type="button"
+          onclick="navigateImageModal(-1)"
+          class="hidden absolute left-3 top-1/2 -translate-y-1/2 z-10 w-9 h-9 rounded-full bg-slate-950/75 hover:bg-slate-950 text-white border border-slate-700 flex items-center justify-center shadow-lg transition-colors"
+          title="Previous attachment"
+        >
+          &larr;
+        </button>
+
+        <img id="modalFullImage" src="" alt="Full Error Attachment" class="max-w-full max-h-[64vh] rounded-lg object-contain" />
+        <iframe id="modalFullPdf" src="" title="PDF Attachment Preview" class="hidden w-full h-[64vh] rounded-lg bg-white"></iframe>
+
+        <button
+          id="imageModalNextBtn"
+          type="button"
+          onclick="navigateImageModal(1)"
+          class="hidden absolute right-3 top-1/2 -translate-y-1/2 z-10 w-9 h-9 rounded-full bg-slate-950/75 hover:bg-slate-950 text-white border border-slate-700 flex items-center justify-center shadow-lg transition-colors"
+          title="Next attachment"
+        >
+          &rarr;
+        </button>
+      </div>
+      <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex flex-wrap justify-between items-center gap-2 text-xs text-slate-500">
+        <span id="imageModalCaption" class="truncate"></span>
+        <div class="flex items-center gap-2">
+          <a id="modalDownloadAttachmentBtn" href="#" download="attachment" class="hidden px-3.5 py-1.5 font-semibold text-teal-700 bg-teal-50 border border-teal-200 rounded-lg hover:bg-teal-100">
+            Download File
+          </a>
+          <button type="button" onclick="closeImageModal()" class="px-3.5 py-1.5 font-semibold text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-100">
+            Close Preview
+          </button>
+        </div>
       </div>
     </div>
   </div>
@@ -996,117 +2105,86 @@ function doPost(e) {
     // MULTI-ATTACHMENT NORMALIZATION HELPERS (BACKWARD COMPATIBLE)
     // =========================================================================
 
-    function extractGoogleDriveFileId(url) {
-      if (!url) return '';
-      const str = String(url).trim();
-      const match = str.match(/(?:drive\.google\.com\/(?:uc\?(?:export=view&)?id=|file\/d\/|open\?id=|thumbnail\?id=)|lh3\.googleusercontent\.com\/d\/)([a-zA-Z0-9_-]+)/);
-      return match && match[1] ? match[1] : '';
-    }
-
-    function normalizeGoogleDriveImageUrl(url) {
-      if (!url) return '';
-      const str = String(url).trim();
-      const fileId = extractGoogleDriveFileId(str);
-      if (fileId) {
-        return `https://lh3.googleusercontent.com/d/${fileId}=w1600`;
-      }
-      return str;
-    }
-
-    function handleAttachmentImgError(imgEl, originalUrl) {
-      if (!imgEl) return;
-      const fileId = extractGoogleDriveFileId(originalUrl || imgEl.src);
-      const step = parseInt(imgEl.dataset.fallbackStep || '0', 10);
-      if (fileId && step === 0) {
-        imgEl.dataset.fallbackStep = '1';
-        imgEl.src = `https://drive.google.com/thumbnail?id=${fileId}&sz=w1600`;
-        return;
-      }
-      imgEl.style.display = 'none';
-      if (imgEl.nextElementSibling) {
-        imgEl.nextElementSibling.classList.remove('hidden');
-      }
-    }
-
-    function isAttachmentPdf(att) {
-      if (!att) return false;
-      const type = String(att.type || '').toLowerCase();
-      const name = String(att.name || '').toLowerCase();
-      const url = String(att.dataUrl || '').toLowerCase();
-      return type.includes('pdf') || name.endsWith('.pdf') || url.includes('/preview');
-    }
-
     function getTicketAttachmentsList(ticket) {
       if (!ticket) return [];
-      const normalizeItem = (item, idx) => {
-        if (!item) return null;
-        if (typeof item === 'string') {
-          const cleanUrl = normalizeGoogleDriveImageUrl(item);
-          return cleanUrl ? {
-            name: ticket.attachmentName || `Attachment ${idx + 1}`,
-            type: cleanUrl.includes('/preview') ? 'application/pdf' : 'image/jpeg',
-            sizeLabel: 'Cloud',
-            dataUrl: cleanUrl
-          } : null;
-        }
-        const rawUrl = item.dataUrl || item.url || '';
-        const cleanUrl = normalizeGoogleDriveImageUrl(rawUrl);
-        return {
-          name: item.name || ticket.attachmentName || `Attachment ${idx + 1}`,
-          type: item.type || (cleanUrl.includes('/preview') ? 'application/pdf' : 'image/jpeg'),
-          sizeLabel: item.sizeLabel || 'Cloud',
-          dataUrl: cleanUrl
-        };
-      };
-
       if (Array.isArray(ticket.attachments) && ticket.attachments.length > 0) {
-        return ticket.attachments.map(normalizeItem).filter(Boolean);
+        return ticket.attachments.map((att, idx) => ({
+          name: att.name || `Attachment ${idx + 1}`,
+          type: att.type || (String(att.name || '').toLowerCase().endsWith('.pdf') ? 'application/pdf' : 'image/jpeg'),
+          sizeLabel: att.sizeLabel || 'File',
+          dataUrl: att.dataUrl || ''
+        }));
       }
 
-      if (ticket.attachmentData) {
-        const raw = String(ticket.attachmentData).trim();
-        if (raw.startsWith('[')) {
+      if (ticket.attachmentData && typeof ticket.attachmentData === 'string') {
+        const trimmed = ticket.attachmentData.trim();
+        if (trimmed.startsWith('[')) {
           try {
-            const parsed = JSON.parse(raw);
-            if (Array.isArray(parsed)) {
-              return parsed.map(normalizeItem).filter(Boolean);
+            const parsed = JSON.parse(trimmed);
+            if (Array.isArray(parsed) && parsed.length > 0) {
+              return parsed.map((att, idx) => ({
+                name: att.name || `Attachment ${idx + 1}`,
+                type: att.type || (String(att.dataUrl || '').includes('/preview') || String(att.name || '').toLowerCase().endsWith('.pdf') ? 'application/pdf' : 'image/jpeg'),
+                sizeLabel: att.sizeLabel || 'Cloud',
+                dataUrl: att.dataUrl || ''
+              }));
             }
           } catch (e) {}
         }
-        const single = normalizeItem(raw, 0);
-        return single ? [single] : [];
       }
 
-      if (ticket.attachment) {
-        const single = normalizeItem(ticket.attachment, 0);
-        return single ? [single] : [];
-      }
+      const singleDataUrl = (ticket.attachment && ticket.attachment.dataUrl) || ticket.attachmentData || '';
+      const singleName = (ticket.attachment && ticket.attachment.name) ||
+        (ticket.attachmentName && ticket.attachmentName !== 'None' ? ticket.attachmentName : '');
 
-      if (ticket.attachmentName && ticket.attachmentName !== 'None') {
+      if (singleDataUrl || singleName) {
+        const isPdf = String(singleDataUrl).startsWith('data:application/pdf') ||
+          String(singleDataUrl).includes('/preview') ||
+          String(singleName).toLowerCase().endsWith('.pdf');
         return [{
-          name: ticket.attachmentName,
-          type: String(ticket.attachmentName).toLowerCase().endsWith('.pdf') ? 'application/pdf' : 'image/jpeg',
-          sizeLabel: 'Cloud',
-          dataUrl: ''
+          name: singleName || 'Attachment',
+          type: isPdf ? 'application/pdf' : 'image/jpeg',
+          sizeLabel: (ticket.attachment && ticket.attachment.sizeLabel) || 'File',
+          dataUrl: singleDataUrl
         }];
       }
 
       return [];
     }
 
+    function isAttachmentPdf(att) {
+      if (!att) return false;
+      const url = String(att.dataUrl || '');
+      const name = String(att.name || '').toLowerCase();
+      return att.type === 'application/pdf' ||
+        url.startsWith('data:application/pdf') ||
+        url.includes('/preview') ||
+        name.endsWith('.pdf');
+    }
+
+    // =========================================================================
+    // DATA ACCESSORS
+    // =========================================================================
+
     function deduplicateRecordsById(list, prefix) {
       if (!Array.isArray(list)) return [];
-      const seen = new Set();
-      const result = [];
-      list.forEach((item) => {
-        if (!item || typeof item !== 'object') return;
-        const key = item.id ? String(item.id).trim().toUpperCase() : `${prefix}_${result.length}`;
-        if (!seen.has(key)) {
-          seen.add(key);
-          result.push(item);
-        }
+      const seenIds = new Set();
+      const seenSeries = new Set();
+      return list.filter((item) => {
+        if (!item) return false;
+        const rawId = item.id ? String(item.id).trim().toUpperCase() : '';
+        const numMatch = rawId.match(/(\d+)$/);
+        const seriesNum = item.seriesNumber !== undefined && item.seriesNumber !== null && item.seriesNumber !== ''
+          ? parseInt(String(item.seriesNumber).replace(/\D/g, ''), 10)
+          : (numMatch ? parseInt(numMatch[1], 10) : NaN);
+
+        if (rawId && seenIds.has(rawId)) return false;
+        if (!isNaN(seriesNum) && seenSeries.has(seriesNum)) return false;
+
+        if (rawId) seenIds.add(rawId);
+        if (!isNaN(seriesNum)) seenSeries.add(seriesNum);
+        return true;
       });
-      return result;
     }
 
     function getTickets() {
@@ -2383,8 +3461,6 @@ function doPost(e) {
       } else {
         pdfEl.classList.add('hidden');
         pdfEl.src = '';
-        imgEl.dataset.fallbackStep = '0';
-        imgEl.onerror = function() { handleAttachmentImgError(imgEl, dataUrl); };
         imgEl.src = dataUrl;
         imgEl.classList.remove('hidden');
       }
@@ -2435,33 +3511,6 @@ function doPost(e) {
       if (pdfEl) pdfEl.src = '';
       modalAttachmentsList = [];
       modalCurrentTicket = null;
-    }
-
-    function openAppsScriptSetupModal() {
-      if (currentRole !== 'admin' || !isAdminAuthenticated()) {
-        openAdminLoginModal();
-        return;
-      }
-      const modal = document.getElementById('appsScriptSetupModal');
-      if (modal) modal.classList.remove('hidden');
-    }
-
-    function closeAppsScriptSetupModal() {
-      const modal = document.getElementById('appsScriptSetupModal');
-      if (modal) modal.classList.add('hidden');
-    }
-
-    function copyAppsScriptCode() {
-      const box = document.getElementById('appsScriptCodeBox');
-      if (!box) return;
-      box.select();
-      box.setSelectionRange(0, 99999);
-      try {
-        document.execCommand('copy');
-        showToast('Code.gs Copied', 'Paste the script into Extensions -> Apps Script in your Google Sheet.', 'success');
-      } catch (e) {
-        showToast('Copy Warning', 'Select the code box manually and press Ctrl+C / Cmd+C.', 'warning');
-      }
     }
 
     function openVcApproveModal(vcId) {
@@ -2977,10 +4026,9 @@ function doPost(e) {
                         type="button"
                         onclick="openImageModal('${escapeHTML(t.id)}', ${idx})"
                         title="Click to enlarge ${escapeHTML(att.name)}"
-                        class="group relative w-20 h-14 rounded-lg overflow-hidden border border-slate-300 bg-slate-800 shrink-0 shadow-xs hover:ring-2 hover:ring-teal-500 transition-all flex items-center justify-center"
+                        class="group relative w-20 h-14 rounded-lg overflow-hidden border border-slate-300 bg-slate-900 shrink-0 shadow-xs hover:ring-2 hover:ring-teal-500 transition-all"
                       >
-                        <img src="${att.dataUrl}" alt="${escapeHTML(att.name)}" data-fallback-step="0" onerror="handleAttachmentImgError(this, '${escapeHTML(att.dataUrl)}')" class="w-full h-full object-cover group-hover:opacity-85 transition-opacity" />
-                        <span class="hidden text-[10px] font-semibold text-teal-300 px-1">Open</span>
+                        <img src="${att.dataUrl}" alt="${escapeHTML(att.name)}" class="w-full h-full object-cover group-hover:opacity-85 transition-opacity" />
                         <span class="absolute bottom-0 inset-x-0 bg-slate-950/75 text-white text-[9px] font-semibold py-0.5 text-center">#${idx + 1}</span>
                       </button>
                     `;
