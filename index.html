@@ -2105,15 +2105,28 @@
     // MULTI-ATTACHMENT NORMALIZATION HELPERS (BACKWARD COMPATIBLE)
     // =========================================================================
 
+    function normalizeGoogleDriveImageUrl(url) {
+      if (!url) return '';
+      const str = String(url).trim();
+      const idMatch = str.match(/drive\.google\.com\/(?:uc\?export=view&id=|file\/d\/|open\?id=|thumbnail\?id=)([a-zA-Z0-9_-]+)/);
+      if (idMatch && idMatch[1]) {
+        return `https://drive.google.com/thumbnail?id=${idMatch[1]}&sz=w1600`;
+      }
+      return str;
+    }
+
     function getTicketAttachmentsList(ticket) {
       if (!ticket) return [];
       if (Array.isArray(ticket.attachments) && ticket.attachments.length > 0) {
-        return ticket.attachments.map((att, idx) => ({
-          name: att.name || `Attachment ${idx + 1}`,
-          type: att.type || (String(att.name || '').toLowerCase().endsWith('.pdf') ? 'application/pdf' : 'image/jpeg'),
-          sizeLabel: att.sizeLabel || 'File',
-          dataUrl: att.dataUrl || ''
-        }));
+        return ticket.attachments.map((att, idx) => {
+          const isPdf = att.type === 'application/pdf' || String(att.name || '').toLowerCase().endsWith('.pdf') || String(att.dataUrl || '').includes('/preview');
+          return {
+            name: att.name || `Attachment ${idx + 1}`,
+            type: isPdf ? 'application/pdf' : (att.type || 'image/jpeg'),
+            sizeLabel: att.sizeLabel || 'File',
+            dataUrl: isPdf ? (att.dataUrl || '') : normalizeGoogleDriveImageUrl(att.dataUrl || '')
+          };
+        });
       }
 
       if (ticket.attachmentData && typeof ticket.attachmentData === 'string') {
@@ -2122,12 +2135,15 @@
           try {
             const parsed = JSON.parse(trimmed);
             if (Array.isArray(parsed) && parsed.length > 0) {
-              return parsed.map((att, idx) => ({
-                name: att.name || `Attachment ${idx + 1}`,
-                type: att.type || (String(att.dataUrl || '').includes('/preview') || String(att.name || '').toLowerCase().endsWith('.pdf') ? 'application/pdf' : 'image/jpeg'),
-                sizeLabel: att.sizeLabel || 'Cloud',
-                dataUrl: att.dataUrl || ''
-              }));
+              return parsed.map((att, idx) => {
+                const isPdf = att.type === 'application/pdf' || String(att.dataUrl || '').includes('/preview') || String(att.name || '').toLowerCase().endsWith('.pdf');
+                return {
+                  name: att.name || `Attachment ${idx + 1}`,
+                  type: isPdf ? 'application/pdf' : (att.type || 'image/jpeg'),
+                  sizeLabel: att.sizeLabel || 'Cloud',
+                  dataUrl: isPdf ? (att.dataUrl || '') : normalizeGoogleDriveImageUrl(att.dataUrl || '')
+                };
+              });
             }
           } catch (e) {}
         }
@@ -2145,7 +2161,7 @@
           name: singleName || 'Attachment',
           type: isPdf ? 'application/pdf' : 'image/jpeg',
           sizeLabel: (ticket.attachment && ticket.attachment.sizeLabel) || 'File',
-          dataUrl: singleDataUrl
+          dataUrl: isPdf ? singleDataUrl : normalizeGoogleDriveImageUrl(singleDataUrl)
         }];
       }
 
@@ -4026,9 +4042,10 @@
                         type="button"
                         onclick="openImageModal('${escapeHTML(t.id)}', ${idx})"
                         title="Click to enlarge ${escapeHTML(att.name)}"
-                        class="group relative w-20 h-14 rounded-lg overflow-hidden border border-slate-300 bg-slate-900 shrink-0 shadow-xs hover:ring-2 hover:ring-teal-500 transition-all"
+                        class="group relative w-20 h-14 rounded-lg overflow-hidden border border-slate-300 bg-slate-800 shrink-0 shadow-xs hover:ring-2 hover:ring-teal-500 transition-all flex items-center justify-center"
                       >
-                        <img src="${att.dataUrl}" alt="${escapeHTML(att.name)}" class="w-full h-full object-cover group-hover:opacity-85 transition-opacity" />
+                        <img src="${att.dataUrl}" alt="${escapeHTML(att.name)}" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');" class="w-full h-full object-cover group-hover:opacity-85 transition-opacity" />
+                        <span class="hidden text-[10px] font-semibold text-teal-300 px-1">Open</span>
                         <span class="absolute bottom-0 inset-x-0 bg-slate-950/75 text-white text-[9px] font-semibold py-0.5 text-center">#${idx + 1}</span>
                       </button>
                     `;
